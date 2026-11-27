@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,342 +5,977 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ClutchHub | Gaming Community</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-:root{--accent:#35d99b;--page-bg:#080b12;--panel:#111925;--panel2:#151f2d;--border:#263344;--muted:#8996a8;--font:Arial,sans-serif}
-*{margin:0;padding:0;box-sizing:border-box}
-[hidden]{display:none!important}
-body{background:var(--page-bg);color:white;font-family:var(--font);min-height:100vh;overflow-x:hidden}
-button,input,textarea,select{font-family:inherit}
-button{cursor:pointer;border:0;transition:.2s;font-weight:bold}
-button:hover{filter:brightness(1.12);transform:translateY(-1px)}
-button:disabled{opacity:.55;cursor:not-allowed;transform:none}
-.primary{background:var(--accent);color:#06130e;padding:12px 19px;border-radius:9px}
-.secondary{background:#1b2635;color:white;border:1px solid var(--border);padding:12px 18px;border-radius:9px}
-.danger{background:#401c27;color:#ff9aaa;border:1px solid #713044;padding:10px 15px;border-radius:8px}
-.muted{color:var(--muted)}
-.logo{font-size:25px;font-weight:900;letter-spacing:-1px}
-.logo span{color:var(--accent)}
-#landing{min-height:100vh}
-header{height:76px;display:flex;align-items:center;justify-content:space-between;padding:0 8%;border-bottom:1px solid #ffffff12;background:#080b12e8}
-header nav{display:flex;align-items:center;gap:20px}
-header nav a{color:#aab2c0;text-decoration:none;font-size:14px}
-.hero{min-height:650px;display:flex;align-items:center;justify-content:center;text-align:center;padding:70px 20px;background:radial-gradient(circle at 50% 40%,#153c3540,transparent 55%)}
-.hero-content{max-width:850px}
-.tag{display:inline-block;padding:9px 16px;border:1px solid #35d99b55;background:#35d99b12;color:var(--accent);border-radius:30px;font-size:11px;letter-spacing:2px;margin-bottom:25px}
-.hero h1{font-size:clamp(48px,8vw,85px);letter-spacing:-5px;line-height:1.05;margin-bottom:25px}
-.hero h1 span,.welcome-panel h1 span{color:var(--accent)}
-.hero p{color:#9ba7b7;font-size:17px;line-height:1.8;max-width:600px;margin:0 auto 30px}
-.hero-buttons{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
-.features{padding:70px 8%;background:#0d121c;border-top:1px solid #ffffff12}
-.features h2{text-align:center;font-size:32px;margin-bottom:35px}
-.feature-grid{max-width:1050px;margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
-.feature{padding:27px;border-radius:14px;background:var(--panel);border:1px solid var(--border)}
-.feature .emoji{font-size:30px;margin-bottom:15px}
-.feature h3{margin-bottom:10px}
-.feature p{color:var(--muted);font-size:14px;line-height:1.7}
-.modal{display:none;position:fixed;inset:0;z-index:100;background:#000c;backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:18px;overflow-y:auto}
-.modal.show{display:flex}
-.modal-box{position:relative;background:var(--panel);border:1px solid #344154;border-radius:17px;width:100%;max-width:440px;padding:32px;box-shadow:0 20px 90px #0009;max-height:92vh;overflow-y:auto}
-.close{position:absolute;right:17px;top:13px;background:none;color:#9ba7b7;font-size:25px}
-.modal-box h2{margin-bottom:10px}
-.description{color:var(--muted);font-size:14px;line-height:1.6;margin-bottom:20px}
-.modal-box input:not([type=file]):not([type=color]),.modal-box textarea{width:100%;padding:14px;margin-bottom:12px;border-radius:9px;border:1px solid var(--border);background:#090f18;color:white;outline:none;font-size:14px}
-.modal-box input:focus,.modal-box textarea:focus{border-color:var(--accent)}
-.modal-box textarea{resize:vertical;min-height:100px}
-.modal-box .primary.full{width:100%;padding:15px}
-#authMessage,#profileMessage,#designMessage{font-size:13px;line-height:1.5;margin-top:13px;text-align:center;overflow-wrap:anywhere}
-.switch{text-align:center;color:var(--muted);font-size:13px;margin-top:20px}
-.switch a{color:var(--accent);cursor:pointer;font-weight:bold}
-#dashboard{display:none;min-height:100vh}
-body.logged-in #landing{display:none}
-body.logged-in #dashboard{display:block}
-.topbar{height:72px;padding:0 3%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12;background:#0b1019;position:sticky;top:0;z-index:20}
-.topbar-left,.topbar-right{display:flex;align-items:center;gap:15px}
-.topbar-user{display:flex;align-items:center;gap:10px;cursor:pointer;padding:6px 10px;border-radius:10px}
-.topbar-user:hover{background:#ffffff0b}
-.avatar{width:42px;height:42px;border-radius:50%;background:#243347;border:2px solid var(--accent);object-fit:cover;display:flex;align-items:center;justify-content:center;font-weight:bold;color:white;overflow:hidden;flex-shrink:0}
-.avatar img{width:100%;height:100%;object-fit:cover}
-.avatar.large{width:95px;height:95px;font-size:28px}
-.dashboard-layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:22px;max-width:1550px;margin:auto;padding:30px 3%;align-items:start}
-.main-area{min-width:0}
-.welcome-panel{padding:32px;border-radius:17px;border:1px solid var(--border);background:radial-gradient(circle at 85% 20%,#35d99b20,transparent 40%),var(--panel);margin-bottom:20px}
-.welcome-panel h1{font-size:clamp(27px,4vw,40px);margin-bottom:10px;letter-spacing:-1px}
-.welcome-panel p{color:var(--muted);line-height:1.7;font-size:14px}
-.dashboard-section{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:24px;margin-bottom:20px}
-.section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
-.section-heading h2{font-size:18px}
-.section-heading p{font-size:12px;color:var(--muted);margin-top:5px}
-.profile-preview{display:flex;align-items:center;gap:20px}
-.profile-preview h3{margin-bottom:7px}
-.profile-preview p{color:var(--muted);font-size:13px;line-height:1.6}
-.profile-stats{display:flex;gap:30px;margin-top:14px}
-.profile-stats strong{display:block;font-size:20px}
-.profile-stats small{color:var(--muted);font-size:11px}
-.activity-placeholder{border:1px dashed #344154;background:#0c131e;padding:30px 15px;border-radius:12px;text-align:center}
-.activity-placeholder .emoji{font-size:30px;margin-bottom:12px}
-.activity-placeholder p{color:var(--muted);font-size:13px;line-height:1.7}
-.sidebar{position:sticky;top:95px}
-.side-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:15px}
-.side-card h3{font-size:15px;margin-bottom:8px}
-.side-card p{color:var(--muted);font-size:12px;line-height:1.6;margin-bottom:14px}
-.side-card button{width:100%}
-.clutch-plus{background:radial-gradient(circle at 90% 10%,#7d4aff35,transparent 50%),var(--panel);border-color:#6442a3}
-.plus-label{display:inline-block;font-size:10px;letter-spacing:1px;padding:5px 9px;border-radius:20px;color:#d6c0ff;background:#7445b633;margin-bottom:12px}
-.friend-list{display:flex;flex-direction:column;gap:8px}
-.friend-item{display:flex;align-items:center;gap:10px;padding:8px;border-radius:9px;cursor:pointer;min-width:0}
-.friend-item:hover{background:#ffffff0b}
-.friend-item .avatar{width:35px;height:35px;font-size:12px}
-.friend-name{font-size:13px;font-weight:bold;overflow:hidden;text-overflow:ellipsis}
-.friend-status{font-size:10px;color:var(--muted);margin-top:4px}
-.empty-friends{text-align:center;padding:15px 5px;color:var(--muted);font-size:12px;line-height:1.7}
-.request-item{background:#0c131e;border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:9px}
-.request-item .friend-item{padding:0;margin-bottom:10px}
-.request-actions{display:flex;gap:7px}
-.request-actions button{padding:8px;font-size:11px}
-.profile-cover{height:120px;border-radius:12px;background:radial-gradient(circle at 80% 30%,#35d99b55,transparent 45%),linear-gradient(120deg,#152b35,#172033);margin-bottom:-45px}
-.profile-view-content{padding:0 15px 15px}
-.profile-view-top{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.profile-view-name{margin-top:12px}
-.profile-view-name h2{margin-bottom:6px}
-.profile-view-name p{color:var(--muted);font-size:13px}
-.bio-box{background:#0c131e;border:1px solid var(--border);border-radius:11px;padding:17px;margin-top:22px;font-size:14px;line-height:1.7;overflow-wrap:anywhere}
-.bio-box h4{margin-bottom:8px;font-size:12px;color:var(--muted)}
-.design-color{width:100%;height:45px;border:1px solid var(--border);background:#090f18;border-radius:8px;margin-bottom:14px;padding:4px}
-.design-select{width:100%;padding:13px;margin-bottom:14px;border-radius:8px;background:#090f18;color:white;border:1px solid var(--border)}
-#studioModal .modal-box{max-width:1200px;width:100%;padding:25px}
-.studio-layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;margin-top:18px}
-.studio-tools,.studio-workspace{background:#0b111b;border:1px solid var(--border);border-radius:12px;padding:15px;min-width:0}
-.studio-tools h3{font-size:14px;margin:5px 0 12px}
-.studio-tools label{display:block;font-size:11px;color:var(--muted);margin:12px 0 6px}
-.studio-tools input:not([type=file]):not([type=color]),.studio-tools textarea,.studio-tools select{width:100%;padding:10px;background:#080d15;color:white;border:1px solid var(--border);border-radius:7px}
-.studio-tools textarea{min-height:75px;resize:vertical}
-.studio-tools input[type=color]{width:100%;height:38px;background:#080d15;border:1px solid var(--border);border-radius:7px;padding:3px}
-.studio-tools .tool-button{width:100%;margin:4px 0;padding:10px;font-size:12px}
-.studio-add-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.studio-add-grid button{padding:10px 5px;font-size:11px}
-.studio-workspace{min-height:450px}
-.studio-workspace-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.studio-workspace-head small{color:var(--muted)}
-#studioCanvas{min-height:390px;padding:18px;border:1px dashed #43536a;border-radius:10px;background:#101824;overflow:auto}
-.studio-block{position:relative;padding:14px;margin:8px 0;border:1px solid transparent;border-radius:8px;cursor:pointer;overflow-wrap:anywhere}
-.studio-block:hover{border-color:#ffffff55}
-.studio-block.selected{border:2px solid var(--accent);background:#35d99b0b}
-.studio-block img{max-width:100%;display:block;border-radius:8px}
-.studio-block.dragging{opacity:.4}
-.studio-block.drag-over{outline:2px dashed var(--accent)}
-.studio-block-label{font-size:9px;letter-spacing:1px;color:var(--accent);margin-bottom:6px;text-transform:uppercase}
-.studio-empty{text-align:center;color:var(--muted);padding:75px 15px;font-size:13px;line-height:1.8}
-.studio-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
-.studio-actions button{font-size:11px;padding:9px 12px}
-#publicContent,#dashboardPublicContent{max-width:1200px;margin:0 auto;padding:25px 3%}
-.public-block{padding:20px;margin:12px 0;border-radius:12px;overflow-wrap:anywhere}
-.public-block img{max-width:100%;height:auto;display:block;margin:auto;border-radius:10px}
-.public-block h1,.public-block h2,.public-block h3{line-height:1.2}
-.public-block p{line-height:1.7;white-space:pre-wrap}
-.public-block.section-block{min-height:90px}
-#studioCanvas .page-preview{background:#080b12;color:white;border-radius:9px;overflow:hidden}
-#studioCanvas .page-preview header{padding:18px;height:auto}
-#studioCanvas .page-preview .hero{min-height:280px;padding:35px 15px}
-#studioCanvas .page-preview .hero h1{font-size:42px;letter-spacing:-2px}
-#studioCanvas .page-preview .hero p{font-size:13px}
-#studioCanvas .page-preview .features{padding:30px 5%}
-#studioCanvas .page-preview .features h2{font-size:23px}
-.page-edit-item{padding:12px;margin:8px 0;border:1px solid #ffffff30;border-radius:8px;cursor:pointer}
-.page-edit-item:hover,.page-edit-item.selected{border-color:var(--accent);background:#35d99b12}
-.page-edit-item small{display:block;color:var(--accent);font-size:9px;text-transform:uppercase;margin-bottom:5px}
-.page-edit-item strong{font-size:12px}
-@media(max-width:900px){.dashboard-layout{grid-template-columns:1fr}.sidebar{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.side-card{margin-bottom:0}.friends-card{grid-column:1/-1}}
-@media(max-width:700px){.studio-layout{grid-template-columns:1fr}.studio-tools{order:2}.studio-workspace{order:1}#studioCanvas{min-height:250px}}
-@media(max-width:550px){.topbar{padding:0 4%}.topbar .logo{font-size:21px}.topbar-right .secondary{padding:9px;font-size:11px}.dashboard-layout{padding:18px 4%}.welcome-panel{padding:24px}.sidebar{display:flex;flex-direction:column}.profile-preview{align-items:flex-start;flex-direction:column}.profile-stats{gap:20px}.modal-box{padding:27px 20px}header{padding:0 5%}header nav a{display:none}.hero h1{letter-spacing:-2px}}
+:root {
+  --accent: #792cff;
+  --page-bg: #05020b;
+  --panel: #130b20;
+  --panel2: #20102f;
+  --border: rgba(190,125,255,.25);
+  --muted: #b6a9c5;
+  --font: Arial,sans-serif;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+[hidden] { display:none!important; }
+
+body {
+  background:var(--page-bg);
+  color:white;
+  font-family:var(--font);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+button,input,textarea,select { font-family:inherit; }
+button {
+  cursor:pointer;
+  border:0;
+  transition:.2s;
+  font-weight:bold;
+}
+button:hover { filter:brightness(1.15); transform:translateY(-1px); }
+button:disabled { opacity:.55; cursor:not-allowed; transform:none; }
+
+.primary {
+  background:linear-gradient(110deg,#792cff,#4310bd);
+  color:white;
+  padding:12px 19px;
+  border-radius:10px;
+}
+.secondary {
+  background:#1b2635;
+  color:white;
+  border:1px solid var(--border);
+  padding:12px 18px;
+  border-radius:9px;
+}
+.danger {
+  background:#401c27;
+  color:#ff9aaa;
+  border:1px solid #713044;
+  padding:10px 15px;
+  border-radius:8px;
+}
+.muted { color:var(--muted); }
+.logo { font-size:25px; font-weight:900; letter-spacing:-1px; color:white; }
+.logo span { color:white; }
+
+/* LANDING PAGE */
+
+#landing {
+  min-height:100vh;
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  background:#030106;
+}
+
+#landing::before {
+  content:"";
+  position:absolute;
+  inset:-30%;
+  z-index:-2;
+  background:
+    repeating-radial-gradient(ellipse at 30% 45%,
+      transparent 0 22px,
+      rgba(126,35,210,.18) 25px,
+      rgba(210,130,255,.4) 28px,
+      transparent 34px 65px),
+    repeating-radial-gradient(ellipse at 75% 55%,
+      transparent 0 30px,
+      rgba(120,35,190,.2) 34px,
+      rgba(190,105,255,.35) 37px,
+      transparent 43px 80px);
+  filter:blur(5px);
+  transform:rotate(-12deg) scale(1.1);
+  pointer-events:none;
+}
+
+#landing::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:
+    linear-gradient(180deg,rgba(0,0,0,.2),transparent 35%,rgba(0,0,0,.4)),
+    radial-gradient(ellipse at center,transparent 20%,rgba(0,0,0,.4));
+  pointer-events:none;
+}
+
+#landing header {
+  height:90px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 4.3%;
+  background:rgba(3,1,8,.38);
+  border:0;
+  backdrop-filter:blur(8px);
+  position:relative;
+  z-index:2;
+}
+
+#landing header nav {
+  display:flex;
+  align-items:center;
+  gap:42px;
+}
+
+#landing header nav a {
+  color:white;
+  text-decoration:none;
+  font-size:16px;
+}
+
+#landing header nav a:hover { color:#c58aff; }
+
+#landing header nav button {
+  border-radius:30px;
+  padding:13px 25px;
+  font-size:14px;
+}
+
+#landing header nav .secondary {
+  background:rgba(20,12,30,.65);
+  border:1px solid rgba(255,255,255,.2);
+  color:#d7b6ff;
+}
+
+#landing header nav .primary {
+  background:linear-gradient(110deg,#792cff,#4310bd);
+  color:white;
+}
+
+.hero {
+  min-height:610px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:100px 20px 70px;
+  background:transparent;
+  position:relative;
+  z-index:1;
+}
+
+.hero-content { max-width:1000px; width:100%; }
+#landing .tag { display:none; }
+
+.hero h1 {
+  font-size:clamp(42px,7vw,66px);
+  letter-spacing:-2.5px;
+  line-height:1.12;
+  margin-bottom:22px;
+  color:white;
+}
+
+.hero h1 span { color:white; }
+
+.hero p {
+  color:#eee7f5;
+  font-size:25px;
+  line-height:1.5;
+  max-width:700px;
+  margin:0 auto 38px;
+}
+
+.hero-buttons {
+  display:flex;
+  justify-content:center;
+  gap:15px;
+  flex-wrap:wrap;
+}
+
+.hero-buttons .primary {
+  background:linear-gradient(110deg,#792cff,#4210c4);
+  color:white;
+  padding:17px 44px;
+  border-radius:17px;
+  font-size:17px;
+  box-shadow:0 8px 35px rgba(104,34,255,.3);
+}
+
+.hero-buttons .secondary {
+  background:rgba(12,5,20,.5);
+  color:white;
+  border:1px solid rgba(190,130,255,.35);
+  padding:17px 30px;
+  border-radius:17px;
+}
+
+.features {
+  padding:0 8% 75px;
+  background:transparent;
+  border:0;
+  position:relative;
+  z-index:1;
+}
+
+.features h2 { display:none; }
+
+.feature-grid {
+  max-width:780px;
+  margin:auto;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:22px;
+}
+
+.feature {
+  min-height:112px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  text-align:center;
+  padding:27px;
+  border-radius:17px;
+  background:rgba(12,5,22,.55);
+  border:1px solid rgba(215,175,255,.25);
+  backdrop-filter:blur(15px);
+  box-shadow:inset 0 0 25px rgba(140,55,220,.06);
+  transition:.25s;
+}
+
+.feature:hover {
+  transform:translateY(-5px);
+  border-color:rgba(190,115,255,.7);
+  background:rgba(35,12,55,.7);
+}
+
+.feature .emoji,.feature p { display:none; }
+.feature h3 { font-size:24px; font-weight:600; margin:0; }
+
+/* MODALS */
+
+.modal {
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:100;
+  background:#000c;
+  backdrop-filter:blur(10px);
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+  overflow-y:auto;
+}
+.modal.show { display:flex; }
+
+.modal-box {
+  position:relative;
+  background:var(--panel);
+  border:1px solid #49305f;
+  border-radius:17px;
+  width:100%;
+  max-width:440px;
+  padding:32px;
+  box-shadow:0 20px 90px #0009;
+  max-height:92vh;
+  overflow-y:auto;
+}
+
+.close {
+  position:absolute;
+  right:17px;
+  top:13px;
+  background:none;
+  color:#9ba7b7;
+  font-size:25px;
+}
+
+.modal-box h2 { margin-bottom:10px; }
+.description {
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.6;
+  margin-bottom:20px;
+}
+
+.modal-box input:not([type=file]):not([type=color]),
+.modal-box textarea {
+  width:100%;
+  padding:14px;
+  margin-bottom:12px;
+  border-radius:9px;
+  border:1px solid var(--border);
+  background:#090510;
+  color:white;
+  outline:none;
+  font-size:14px;
+}
+
+.modal-box input:focus,.modal-box textarea:focus { border-color:var(--accent); }
+.modal-box textarea { resize:vertical; min-height:100px; }
+.modal-box .primary.full { width:100%; padding:15px; }
+
+#authMessage,#profileMessage,#designMessage {
+  font-size:13px;
+  line-height:1.5;
+  margin-top:13px;
+  text-align:center;
+  overflow-wrap:anywhere;
+}
+
+.switch {
+  text-align:center;
+  color:var(--muted);
+  font-size:13px;
+  margin-top:20px;
+}
+.switch a { color:#bd91ff; cursor:pointer; font-weight:bold; }
+
+/* DASHBOARD */
+
+#dashboard { display:none; min-height:100vh; }
+body.logged-in #landing { display:none; }
+body.logged-in #dashboard { display:block; }
+body.logged-in { background:#07030c; }
+
+.topbar {
+  height:72px;
+  padding:0 3%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid rgba(180,110,255,.2);
+  background:#0b0612;
+  position:sticky;
+  top:0;
+  z-index:20;
+}
+
+.topbar-left,.topbar-right { display:flex; align-items:center; gap:15px; }
+.topbar-user {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  cursor:pointer;
+  padding:6px 10px;
+  border-radius:10px;
+}
+.topbar-user:hover { background:#ffffff0b; }
+
+.avatar {
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  background:#243347;
+  border:2px solid #8c42ff;
+  object-fit:cover;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:bold;
+  color:white;
+  overflow:hidden;
+  flex-shrink:0;
+}
+.avatar img { width:100%; height:100%; object-fit:cover; }
+.avatar.large { width:95px; height:95px; font-size:28px; }
+
+.dashboard-layout {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 310px;
+  gap:22px;
+  max-width:1550px;
+  margin:auto;
+  padding:30px 3%;
+  align-items:start;
+}
+.main-area { min-width:0; }
+
+.welcome-panel {
+  padding:32px;
+  border-radius:17px;
+  border:1px solid var(--border);
+  background:radial-gradient(circle at 85% 20%,#792cff35,transparent 40%),var(--panel);
+  margin-bottom:20px;
+}
+.welcome-panel h1 {
+  font-size:clamp(27px,4vw,40px);
+  margin-bottom:10px;
+  letter-spacing:-1px;
+}
+.welcome-panel h1 span { color:#bd91ff; }
+.welcome-panel p { color:var(--muted); line-height:1.7; font-size:14px; }
+
+.dashboard-section {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:15px;
+  padding:24px;
+  margin-bottom:20px;
+}
+
+.section-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:20px;
+}
+.section-heading h2 { font-size:18px; }
+.section-heading p { font-size:12px; color:var(--muted); margin-top:5px; }
+
+.profile-preview { display:flex; align-items:center; gap:20px; }
+.profile-preview h3 { margin-bottom:7px; }
+.profile-preview p { color:var(--muted); font-size:13px; line-height:1.6; }
+.profile-stats { display:flex; gap:30px; margin-top:14px; }
+.profile-stats strong { display:block; font-size:20px; }
+.profile-stats small { color:var(--muted); font-size:11px; }
+
+.activity-placeholder {
+  border:1px dashed #49305f;
+  background:#0c0813;
+  padding:30px 15px;
+  border-radius:12px;
+  text-align:center;
+}
+.activity-placeholder .emoji { font-size:30px; margin-bottom:12px; }
+.activity-placeholder p { color:var(--muted); font-size:13px; line-height:1.7; }
+
+.sidebar { position:sticky; top:95px; }
+.side-card {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:20px;
+  margin-bottom:15px;
+}
+.side-card h3 { font-size:15px; margin-bottom:8px; }
+.side-card p { color:var(--muted); font-size:12px; line-height:1.6; margin-bottom:14px; }
+.side-card button { width:100%; }
+.clutch-plus {
+  background:radial-gradient(circle at 90% 10%,#7d4aff35,transparent 50%),var(--panel);
+  border-color:#6442a3;
+}
+.plus-label {
+  display:inline-block;
+  font-size:10px;
+  letter-spacing:1px;
+  padding:5px 9px;
+  border-radius:20px;
+  color:#d6c0ff;
+  background:#7445b633;
+  margin-bottom:12px;
+}
+
+.friend-list { display:flex; flex-direction:column; gap:8px; }
+.friend-item {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:8px;
+  border-radius:9px;
+  cursor:pointer;
+  min-width:0;
+}
+.friend-item:hover { background:#ffffff0b; }
+.friend-item .avatar { width:35px; height:35px; font-size:12px; }
+.friend-name {
+  font-size:13px;
+  font-weight:bold;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.friend-status { font-size:10px; color:var(--muted); margin-top:4px; }
+.empty-friends { text-align:center; padding:15px 5px; color:var(--muted); font-size:12px; line-height:1.7; }
+
+.request-item {
+  background:#0c0813;
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:12px;
+  margin-bottom:9px;
+}
+.request-item .friend-item { padding:0; margin-bottom:10px; }
+.request-actions { display:flex; gap:7px; }
+.request-actions button { padding:8px; font-size:11px; }
+
+.profile-cover {
+  height:120px;
+  border-radius:12px;
+  background:radial-gradient(circle at 80% 30%,#8d43ff55,transparent 45%),linear-gradient(120deg,#251039,#171027);
+  margin-bottom:-45px;
+}
+.profile-view-content { padding:0 15px 15px; }
+.profile-view-top {
+  display:flex;
+  align-items:end;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.profile-view-name { margin-top:12px; }
+.profile-view-name h2 { margin-bottom:6px; }
+.profile-view-name p { color:var(--muted); font-size:13px; }
+.bio-box {
+  background:#0c0813;
+  border:1px solid var(--border);
+  border-radius:11px;
+  padding:17px;
+  margin-top:22px;
+  font-size:14px;
+  line-height:1.7;
+  overflow-wrap:anywhere;
+}
+.bio-box h4 { margin-bottom:8px; font-size:12px; color:var(--muted); }
+
+.design-color {
+  width:100%;
+  height:45px;
+  border:1px solid var(--border);
+  background:#090510;
+  border-radius:8px;
+  margin-bottom:14px;
+  padding:4px;
+}
+.design-select {
+  width:100%;
+  padding:13px;
+  margin-bottom:14px;
+  border-radius:8px;
+  background:#090510;
+  color:white;
+  border:1px solid var(--border);
+}
+
+/* DESIGN STUDIO */
+
+#studioModal .modal-box { max-width:1200px; width:100%; padding:25px; }
+.studio-layout {
+  display:grid;
+  grid-template-columns:250px minmax(0,1fr);
+  gap:18px;
+  margin-top:18px;
+}
+.studio-tools,.studio-workspace {
+  background:#0b0712;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:15px;
+  min-width:0;
+}
+.studio-tools h3 { font-size:14px; margin:5px 0 12px; }
+.studio-tools label {
+  display:block;
+  font-size:11px;
+  color:var(--muted);
+  margin:12px 0 6px;
+}
+.studio-tools input:not([type=file]):not([type=color]),
+.studio-tools textarea,.studio-tools select {
+  width:100%;
+  padding:10px;
+  background:#080510;
+  color:white;
+  border:1px solid var(--border);
+  border-radius:7px;
+}
+.studio-tools textarea { min-height:75px; resize:vertical; }
+.studio-tools input[type=color] {
+  width:100%;
+  height:38px;
+  background:#080510;
+  border:1px solid var(--border);
+  border-radius:7px;
+  padding:3px;
+}
+.studio-tools .tool-button { width:100%; margin:4px 0; padding:10px; font-size:12px; }
+.studio-add-grid { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+.studio-add-grid button { padding:10px 5px; font-size:11px; }
+.studio-workspace { min-height:450px; }
+.studio-workspace-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:12px;
+}
+.studio-workspace-head small { color:var(--muted); }
+#studioCanvas {
+  min-height:390px;
+  padding:18px;
+  border:1px dashed #49305f;
+  border-radius:10px;
+  background:#101824;
+  overflow:auto;
+}
+.studio-block {
+  position:relative;
+  padding:14px;
+  margin:8px 0;
+  border:1px solid transparent;
+  border-radius:8px;
+  cursor:pointer;
+  overflow-wrap:anywhere;
+}
+.studio-block:hover { border-color:#ffffff55; }
+.studio-block.selected { border:2px solid var(--accent); background:#792cff12; }
+.studio-block img { max-width:100%; display:block; border-radius:8px; }
+.studio-block.dragging { opacity:.4; }
+.studio-block.drag-over { outline:2px dashed var(--accent); }
+.studio-block-label {
+  font-size:9px;
+  letter-spacing:1px;
+  color:#bd91ff;
+  margin-bottom:6px;
+  text-transform:uppercase;
+}
+.studio-empty { text-align:center; color:var(--muted); padding:75px 15px; font-size:13px; line-height:1.8; }
+.studio-actions { display:flex; gap:7px; flex-wrap:wrap; margin-top:12px; }
+.studio-actions button { font-size:11px; padding:9px 12px; }
+
+#publicContent,#dashboardPublicContent { max-width:1200px; margin:0 auto; padding:25px 3%; }
+.public-block { padding:20px; margin:12px 0; border-radius:12px; overflow-wrap:anywhere; }
+.public-block img { max-width:100%; height:auto; display:block; margin:auto; border-radius:10px; }
+.public-block h1,.public-block h2,.public-block h3 { line-height:1.2; }
+.public-block p { line-height:1.7; white-space:pre-wrap; }
+.public-block.section-block { min-height:90px; }
+
+#studioCanvas .page-preview { background:#080b12; color:white; border-radius:9px; overflow:hidden; }
+#studioCanvas .page-preview header { padding:18px; height:auto; }
+#studioCanvas .page-preview .hero { min-height:280px; padding:35px 15px; }
+#studioCanvas .page-preview .hero h1 { font-size:42px; letter-spacing:-2px; }
+#studioCanvas .page-preview .hero p { font-size:13px; }
+#studioCanvas .page-preview .features { padding:30px 5%; }
+#studioCanvas .page-preview .features h2 { font-size:23px; }
+
+.page-edit-item {
+  padding:12px;
+  margin:8px 0;
+  border:1px solid #ffffff30;
+  border-radius:8px;
+  cursor:pointer;
+}
+.page-edit-item:hover,.page-edit-item.selected { border-color:var(--accent); background:#792cff12; }
+.page-edit-item small {
+  display:block;
+  color:#bd91ff;
+  font-size:9px;
+  text-transform:uppercase;
+  margin-bottom:5px;
+}
+.page-edit-item strong { font-size:12px; }
+
+@media(max-width:900px) {
+  .dashboard-layout { grid-template-columns:1fr; }
+  .sidebar { position:static; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  .side-card { margin-bottom:0; }
+  .friends-card { grid-column:1/-1; }
+}
+
+@media(max-width:700px) {
+  .studio-layout { grid-template-columns:1fr; }
+  .studio-tools { order:2; }
+  .studio-workspace { order:1; }
+  #studioCanvas { min-height:250px; }
+}
+
+@media(max-width:550px) {
+  .topbar { padding:0 4%; }
+  .topbar .logo { font-size:21px; }
+  .topbar-right .secondary { padding:9px; font-size:11px; }
+  .dashboard-layout { padding:18px 4%; }
+  .welcome-panel { padding:24px; }
+  .sidebar { display:flex; flex-direction:column; }
+  .profile-preview { align-items:flex-start; flex-direction:column; }
+  .profile-stats { gap:20px; }
+  .modal-box { padding:27px 20px; }
+  #landing header { padding:0 5%; height:75px; }
+  #landing .logo { font-size:23px; }
+  #landing header nav { gap:10px; }
+  #landing header nav a { display:none; }
+  #landing header nav button { padding:10px 14px; font-size:12px; }
+  #landing .hero { min-height:500px; padding:90px 18px 60px; }
+  #landing .hero h1 { font-size:43px; letter-spacing:-1.5px; }
+  #landing .hero p { font-size:18px; }
+  #landing .features { padding:0 5% 50px; }
+  #landing .feature-grid { grid-template-columns:1fr; }
+  #landing .feature { min-height:90px; }
+}
 </style>
 </head>
+
 <body>
 
 <div id="landing">
 <header>
-<div class="logo">Clutch<span>Hub</span></div>
-<nav>
-<a href="#home">Home</a><a href="#features">Features</a>
-<button class="secondary" onclick="openAuth('login')">Login</button>
-<button class="primary" onclick="openAuth('signup')">Join ClutchHub</button>
-</nav>
+  <div class="logo">ClutchHub</div>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#features">Shop</a>
+    <button class="secondary" onclick="openAuth('login')">Login / Sign up</button>
+  </nav>
 </header>
+
 <section class="hero" id="home">
-<div class="hero-content">
-<div class="tag" data-page-key="heroTag">THE NEXT GENERATION OF GAMING</div>
-<h1 data-page-key="heroTitle">Welcome to<br><span>ClutchHub.</span></h1>
-<p data-page-key="heroDescription">Your gaming community starts here. Meet players, create your profile, make friends, and build your gaming identity.</p>
-<div class="hero-buttons">
-<button class="primary" onclick="openAuth('signup')">Get Started →</button>
-<button class="secondary" onclick="openAuth('login')">Already a member?</button>
-</div>
-</div>
+  <div class="hero-content">
+    <h1 data-page-key="heroTitle">Find a partner to play with</h1>
+    <p data-page-key="heroDescription">Connect with players who match your style</p>
+    <div class="hero-buttons">
+      <button class="primary" onclick="openAuth('signup')">Join Now</button>
+    </div>
+  </div>
 </section>
+
 <div id="publicContent"></div>
+
 <section class="features" id="features">
-<h2 data-page-key="featuresTitle">More Than Just Gaming.</h2>
-<div class="feature-grid">
-<div class="feature"><div class="emoji">🎮</div><h3 data-page-key="feature1Title">Gaming Community</h3><p data-page-key="feature1Description">Meet players and connect with other members.</p></div>
-<div class="feature"><div class="emoji">👤</div><h3 data-page-key="feature2Title">Your Profile</h3><p data-page-key="feature2Description">Upload a profile picture and tell everyone about yourself.</p></div>
-<div class="feature"><div class="emoji">👥</div><h3 data-page-key="feature3Title">Friends</h3><p data-page-key="feature3Description">Add other members and build your own friend list.</p></div>
-</div>
+  <div class="feature-grid">
+    <div class="feature"><h3>Find a partner</h3></div>
+    <div class="feature"><h3>Shop</h3></div>
+  </div>
 </section>
 </div>
 
 <div id="dashboard">
 <div class="topbar">
-<div class="topbar-left"><div class="logo">Clutch<span>Hub</span></div></div>
-<div class="topbar-right">
-<button class="secondary" id="designButton" hidden>🎨 Studio</button>
-<div class="topbar-user" onclick="openMyProfile()">
-<div class="avatar" id="topAvatar">?</div>
-<div><div id="topUsername" style="font-size:13px;font-weight:bold">Gamer</div><div style="font-size:10px;color:var(--muted)">My profile</div></div>
+  <div class="topbar-left"><div class="logo">ClutchHub</div></div>
+  <div class="topbar-right">
+    <button class="secondary" id="designButton" hidden>🎨 Studio</button>
+    <div class="topbar-user" onclick="openMyProfile()">
+      <div class="avatar" id="topAvatar">?</div>
+      <div>
+        <div id="topUsername" style="font-size:13px;font-weight:bold">Gamer</div>
+        <div style="font-size:10px;color:var(--muted)">My profile</div>
+      </div>
+    </div>
+    <button class="secondary" id="logoutButton">Log Out</button>
+  </div>
 </div>
-<button class="secondary" id="logoutButton">Log Out</button>
-</div>
-</div>
+
 <div class="dashboard-layout">
 <main class="main-area">
-<section class="welcome-panel">
-<div class="tag">YOUR GAMING COMMUNITY</div>
-<h1>What's up, <span id="welcomeUsername">Gamer</span>?</h1>
-<p>Welcome to your ClutchHub home base. Check out your profile, connect with friends, and make yourself at home.</p>
-</section>
-<div id="dashboardPublicContent"></div>
-<section class="dashboard-section">
-<div class="section-heading"><div><h2>Your Profile</h2><p>Your gaming identity.</p></div><button class="secondary" onclick="openMyProfile()">View Profile →</button></div>
-<div class="profile-preview">
-<div class="avatar large" id="mainAvatar">?</div>
-<div><h3 id="mainUsername">Gamer</h3><p id="mainBio">You haven't added a bio yet.</p>
-<div class="profile-stats"><div><strong id="mainFriendCount">0</strong><small>Friends</small></div><div><strong>01</strong><small>Member</small></div></div>
-</div>
-</div>
-</section>
-<section class="dashboard-section">
-<div class="section-heading"><div><h2>Your Activity</h2><p>Your ClutchHub space.</p></div></div>
-<div class="activity-placeholder"><div class="emoji">⚡</div><h3>Your space is ready.</h3><p>This area is ready for future posts, gaming updates, achievements, and community activity.</p></div>
-</section>
-<section class="dashboard-section" id="requestsSection" hidden>
-<div class="section-heading"><div><h2>Friend Requests</h2><p>People who want to connect with you.</p></div></div>
-<div id="requestsList"></div>
-</section>
+  <section class="welcome-panel">
+    <div class="tag">YOUR GAMING COMMUNITY</div>
+    <h1>What's up, <span id="welcomeUsername">Gamer</span>?</h1>
+    <p>Welcome to your ClutchHub home base. Check out your profile, connect with friends, and make yourself at home.</p>
+  </section>
+
+  <div id="dashboardPublicContent"></div>
+
+  <section class="dashboard-section">
+    <div class="section-heading">
+      <div><h2>Your Profile</h2><p>Your gaming identity.</p></div>
+      <button class="secondary" onclick="openMyProfile()">View Profile →</button>
+    </div>
+    <div class="profile-preview">
+      <div class="avatar large" id="mainAvatar">?</div>
+      <div>
+        <h3 id="mainUsername">Gamer</h3>
+        <p id="mainBio">You haven't added a bio yet.</p>
+        <div class="profile-stats">
+          <div><strong id="mainFriendCount">0</strong><small>Friends</small></div>
+          <div><strong>01</strong><small>Member</small></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="dashboard-section">
+    <div class="section-heading"><div><h2>Your Activity</h2><p>Your ClutchHub space.</p></div></div>
+    <div class="activity-placeholder">
+      <div class="emoji">⚡</div>
+      <h3>Your space is ready.</h3>
+      <p>This area is ready for future posts, gaming updates, achievements, and community activity.</p>
+    </div>
+  </section>
+
+  <section class="dashboard-section" id="requestsSection" hidden>
+    <div class="section-heading"><div><h2>Friend Requests</h2><p>People who want to connect with you.</p></div></div>
+    <div id="requestsList"></div>
+  </section>
 </main>
+
 <aside class="sidebar">
-<section class="side-card"><h3>👥 Add Friends</h3><p>Find other ClutchHub members by their username and send them a friend request.</p><button class="primary" onclick="openAddFriend()">+ Add Friend</button></section>
-<section class="side-card clutch-plus"><div class="plus-label">COMING SOON</div><h3>💎 Clutch+</h3><p>A future upgrade for ClutchHub members. More customization and extra features are planned.</p><button class="secondary" disabled>Coming Soon</button></section>
-<section class="side-card friends-card"><div class="section-heading"><div><h3>Your Friends</h3><p id="sidebarFriendCount">0 friends</p></div></div><div class="friend-list" id="friendsList"><div class="empty-friends">No friends yet.<br>Add someone to get started!</div></div></section>
+  <section class="side-card">
+    <h3>👥 Add Friends</h3>
+    <p>Find other ClutchHub members by their username and send them a friend request.</p>
+    <button class="primary" onclick="openAddFriend()">+ Add Friend</button>
+  </section>
+
+  <section class="side-card clutch-plus">
+    <div class="plus-label">COMING SOON</div>
+    <h3>💎 Clutch+</h3>
+    <p>A future upgrade for ClutchHub members. More customization and extra features are planned.</p>
+    <button class="secondary" disabled>Coming Soon</button>
+  </section>
+
+  <section class="side-card friends-card">
+    <div class="section-heading">
+      <div><h3>Your Friends</h3><p id="sidebarFriendCount">0 friends</p></div>
+    </div>
+    <div class="friend-list" id="friendsList">
+      <div class="empty-friends">No friends yet.<br>Add someone to get started!</div>
+    </div>
+  </section>
 </aside>
 </div>
 </div>
 
-<div class="modal" id="authModal"><div class="modal-box">
+<!-- AUTH -->
+<div class="modal" id="authModal">
+<div class="modal-box">
 <button class="close" onclick="closeModal('authModal')">×</button>
-<h2 id="authTitle">Join ClutchHub</h2><p class="description" id="authDescription">Create your gaming identity.</p>
+<h2 id="authTitle">Join ClutchHub</h2>
+<p class="description" id="authDescription">Create your gaming identity.</p>
 <form id="authForm">
-<input id="authUsername" placeholder="Choose a username" maxlength="24" autocomplete="username" required>
-<input id="authEmail" type="email" placeholder="Email address" autocomplete="email" required>
-<input id="authPassword" type="password" placeholder="Password (minimum 6 characters)" minlength="6" autocomplete="new-password" required>
-<button class="primary full" id="authSubmit" type="submit">Create Account</button>
+  <input id="authUsername" placeholder="Choose a username" maxlength="24" autocomplete="username" required>
+  <input id="authEmail" type="email" placeholder="Email address" autocomplete="email" required>
+  <input id="authPassword" type="password" placeholder="Password (minimum 6 characters)" minlength="6" autocomplete="new-password" required>
+  <button class="primary full" id="authSubmit" type="submit">Create Account</button>
 </form>
 <p id="authMessage"></p>
-<div class="switch"><span id="authSwitchText">Already have an account?</span><a id="authSwitchLink" onclick="openAuth('login')">Login</a></div>
-</div></div>
+<div class="switch">
+  <span id="authSwitchText">Already have an account?</span>
+  <a id="authSwitchLink" onclick="openAuth('login')">Login</a>
+</div>
+</div>
+</div>
 
-<div class="modal" id="profileModal"><div class="modal-box" style="max-width:530px">
+<!-- PROFILE -->
+<div class="modal" id="profileModal">
+<div class="modal-box" style="max-width:530px">
 <button class="close" onclick="closeModal('profileModal')">×</button>
-<div class="profile-cover"></div><div class="profile-view-content">
-<div class="profile-view-top"><div class="profile-view-name"><div class="avatar large" id="viewAvatar">?</div><h2 id="viewUsername">Gamer</h2><p id="viewMemberSince">ClutchHub Member</p></div><div id="profileActions"></div></div>
-<div class="profile-stats"><div><strong id="viewFriendCount">0</strong><small>Friends</small></div></div>
-<div class="bio-box"><h4>ABOUT ME</h4><p id="viewBio">No bio added yet.</p></div>
-</div></div></div>
+<div class="profile-cover"></div>
+<div class="profile-view-content">
+  <div class="profile-view-top">
+    <div class="profile-view-name">
+      <div class="avatar large" id="viewAvatar">?</div>
+      <h2 id="viewUsername">Gamer</h2>
+      <p id="viewMemberSince">ClutchHub Member</p>
+    </div>
+    <div id="profileActions"></div>
+  </div>
+  <div class="profile-stats"><div><strong id="viewFriendCount">0</strong><small>Friends</small></div></div>
+  <div class="bio-box"><h4>ABOUT ME</h4><p id="viewBio">No bio added yet.</p></div>
+</div>
+</div>
+</div>
 
-<div class="modal" id="editProfileModal"><div class="modal-box">
+<!-- EDIT PROFILE -->
+<div class="modal" id="editProfileModal">
+<div class="modal-box">
 <button class="close" onclick="closeModal('editProfileModal')">×</button>
-<h2>Edit Your Profile</h2><p class="description">Make your ClutchHub profile yours.</p>
-<div style="text-align:center;margin-bottom:20px"><div class="avatar large" id="editAvatar" style="margin:auto">?</div></div>
+<h2>Edit Your Profile</h2>
+<p class="description">Make your ClutchHub profile yours.</p>
+<div style="text-align:center;margin-bottom:20px">
+  <div class="avatar large" id="editAvatar" style="margin:auto">?</div>
+</div>
 <label style="font-size:13px;color:var(--muted);display:block;margin-bottom:8px">Profile picture</label>
 <input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp" style="width:100%;margin-bottom:18px;color:white;font-size:12px">
 <label style="font-size:13px;color:var(--muted);display:block;margin-bottom:8px">Your bio (160 characters max)</label>
 <textarea id="editBio" maxlength="160" placeholder="Tell everyone a little about yourself..."></textarea>
-<div style="display:flex;justify-content:space-between;margin-bottom:14px"><span style="font-size:11px;color:var(--muted)">Keep it friendly!</span><span id="bioCounter" style="font-size:11px;color:var(--muted)">0/160</span></div>
-<button class="primary full" id="saveProfileButton">Save Profile</button><p id="profileMessage"></p>
-</div></div>
+<div style="display:flex;justify-content:space-between;margin-bottom:14px">
+  <span style="font-size:11px;color:var(--muted)">Keep it friendly!</span>
+  <span id="bioCounter" style="font-size:11px;color:var(--muted)">0/160</span>
+</div>
+<button class="primary full" id="saveProfileButton">Save Profile</button>
+<p id="profileMessage"></p>
+</div>
+</div>
 
-<div class="modal" id="addFriendModal"><div class="modal-box">
+<!-- ADD FRIEND -->
+<div class="modal" id="addFriendModal">
+<div class="modal-box">
 <button class="close" onclick="closeModal('addFriendModal')">×</button>
-<h2>Add a Friend</h2><p class="description">Enter someone's exact ClutchHub username.</p>
+<h2>Add a Friend</h2>
+<p class="description">Enter someone's exact ClutchHub username.</p>
 <input id="friendSearchInput" placeholder="Enter username...">
 <button class="primary full" id="friendSearchButton">Search Members</button>
 <div id="friendSearchResults" style="margin-top:18px"></div>
-</div></div>
+</div>
+</div>
 
-<div class="modal" id="designModal"><div class="modal-box">
+<!-- COLORS -->
+<div class="modal" id="designModal">
+<div class="modal-box">
 <button class="close" onclick="closeModal('designModal')">×</button>
-<h2>Website Colors</h2><p class="description">Change the website colors and font.</p>
+<h2>Website Colors</h2>
+<p class="description">Change the website colors and font.</p>
 <label style="display:block;margin-bottom:8px;font-size:13px">Accent color</label>
-<input class="design-color" id="designAccent" type="color" value="#35d99b">
+<input class="design-color" id="designAccent" type="color" value="#792cff">
 <label style="display:block;margin-bottom:8px;font-size:13px">Background color</label>
-<input class="design-color" id="designBackground" type="color" value="#080b12">
+<input class="design-color" id="designBackground" type="color" value="#05020b">
 <label style="display:block;margin-bottom:8px;font-size:13px">Website font</label>
 <select class="design-select" id="designFont">
-<option value="Arial, sans-serif">Arial</option><option value="Trebuchet MS, sans-serif">Trebuchet MS</option><option value="Verdana, sans-serif">Verdana</option><option value="system-ui, sans-serif">System</option>
+  <option value="Arial, sans-serif">Arial</option>
+  <option value="Trebuchet MS, sans-serif">Trebuchet MS</option>
+  <option value="Verdana, sans-serif">Verdana</option>
+  <option value="system-ui, sans-serif">System</option>
 </select>
-<button class="primary full" id="saveDesignButton">Publish Colors</button><p id="designMessage"></p>
-</div></div>
+<button class="primary full" id="saveDesignButton">Publish Colors</button>
+<p id="designMessage"></p>
+</div>
+</div>
 
-<div class="modal" id="studioModal"><div class="modal-box">
+<!-- STUDIO -->
+<div class="modal" id="studioModal">
+<div class="modal-box">
 <button class="close" onclick="closeModal('studioModal')">×</button>
 <h2>🎨 ClutchHub Design Studio</h2>
 <p class="description">Edit the real homepage, add sections, and publish your changes.</p>
+
 <div style="display:flex;gap:8px;flex-wrap:wrap">
-<button class="secondary" id="editHomepageButton">🖥 Edit Homepage</button>
-<button class="secondary" id="addContentButton">＋ Add Content</button>
-<button class="secondary" id="openColorsButton">⚙️ Website Colors</button>
-<button class="secondary" id="studioPreviewButton">👁 Preview</button>
-<button class="primary" id="publishStudioButton">🚀 Publish Website</button>
+  <button class="secondary" id="editHomepageButton">🖥 Edit Homepage</button>
+  <button class="secondary" id="addContentButton">＋ Add Content</button>
+  <button class="secondary" id="openColorsButton">⚙️ Website Colors</button>
+  <button class="secondary" id="studioPreviewButton">👁 Preview</button>
+  <button class="primary" id="publishStudioButton">🚀 Publish Website</button>
 </div>
+
 <div class="studio-layout">
 <aside class="studio-tools">
+
 <div id="homepageTools">
 <h3>Homepage elements</h3>
 <p class="muted" style="font-size:11px;line-height:1.6">Choose an element below to edit the real homepage visitors see.</p>
 <div id="pageElementList"></div>
 </div>
+
 <div id="blockTools" hidden>
 <h3>Add to your website</h3>
 <div class="studio-add-grid">
-<button class="secondary" id="addHeading">＋ Heading</button>
-<button class="secondary" id="addText">＋ Text</button>
-<button class="secondary" id="addSection">＋ Section</button>
-<button class="secondary" id="addImage">＋ Image</button>
+  <button class="secondary" id="addHeading">＋ Heading</button>
+  <button class="secondary" id="addText">＋ Text</button>
+  <button class="secondary" id="addSection">＋ Section</button>
+  <button class="secondary" id="addImage">＋ Image</button>
 </div>
 <input type="file" id="studioImageFile" accept="image/png,image/jpeg,image/webp" hidden>
 <hr style="border:0;border-top:1px solid var(--border);margin:16px 0">
 <h3>Selected block</h3>
 <div id="noSelection" class="muted" style="font-size:12px;line-height:1.6">Select a block on the preview to edit its settings.</div>
 <div id="blockEditor" hidden>
-<label>Text / heading content</label>
-<textarea id="blockText"></textarea>
-<label>Text size</label>
-<select id="blockSize"><option value="14">Small</option><option value="18">Normal</option><option value="24">Large</option><option value="32">Extra large</option><option value="44">Huge</option></select>
-<label>Text alignment</label>
-<select id="blockAlign"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select>
-<label>Text color</label><input type="color" id="blockColor" value="#ffffff">
-<label>Background color</label><input type="color" id="blockBackground" value="#111925">
-<label>Block width</label>
-<select id="blockWidth"><option value="100%">Full width</option><option value="80%">Wide</option><option value="60%">Medium</option><option value="40%">Narrow</option></select>
-<div class="studio-actions">
-<button class="secondary" id="moveBlockUp">↑ Move up</button>
-<button class="secondary" id="moveBlockDown">↓ Move down</button>
-<button class="danger" id="deleteBlock">Delete</button>
+  <label>Text / heading content</label>
+  <textarea id="blockText"></textarea>
+  <label>Text size</label>
+  <select id="blockSize">
+    <option value="14">Small</option><option value="18">Normal</option>
+    <option value="24">Large</option><option value="32">Extra large</option><option value="44">Huge</option>
+  </select>
+  <label>Text alignment</label>
+  <select id="blockAlign"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select>
+  <label>Text color</label><input type="color" id="blockColor" value="#ffffff">
+  <label>Background color</label><input type="color" id="blockBackground" value="#111925">
+  <label>Block width</label>
+  <select id="blockWidth"><option value="100%">Full width</option><option value="80%">Wide</option><option value="60%">Medium</option><option value="40%">Narrow</option></select>
+  <div class="studio-actions">
+    <button class="secondary" id="moveBlockUp">↑ Move up</button>
+    <button class="secondary" id="moveBlockDown">↓ Move down</button>
+    <button class="danger" id="deleteBlock">Delete</button>
+  </div>
 </div>
 </div>
-</div>
+
 <div id="pageEditor" hidden>
 <h3>Edit homepage element</h3>
 <div id="pageEditorName" class="muted" style="font-size:11px;margin-bottom:8px"></div>
-<label>Text content</label>
-<textarea id="pageEditText"></textarea>
+<label>Text content</label><textarea id="pageEditText"></textarea>
 <label>Text color</label><input type="color" id="pageEditColor" value="#ffffff">
 <label>Background color</label><input type="color" id="pageEditBackground" value="#080b12">
 <label>Font size</label><input id="pageEditSize" type="number" min="10" max="100" value="18">
@@ -349,590 +983,1265 @@ body.logged-in #dashboard{display:block}
 <select id="pageEditAlign"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select>
 <button class="secondary tool-button" id="resetPageElement">Reset this element</button>
 </div>
+
 <p id="studioMessage" style="font-size:11px;line-height:1.5;color:var(--muted);margin-top:15px"></p>
 </aside>
+
 <section class="studio-workspace">
-<div class="studio-workspace-head"><strong id="studioWorkspaceTitle">Homepage editor</strong><small id="studioBlockCount">0 blocks</small></div>
+<div class="studio-workspace-head">
+  <strong id="studioWorkspaceTitle">Homepage editor</strong>
+  <small id="studioBlockCount">0 blocks</small>
+</div>
 <div id="studioCanvas"><div class="studio-empty">Loading your homepage preview...</div></div>
 </section>
 </div>
-</div></div>
+</div>
+</div>
 
 <script>
 const SUPABASE_URL="https://gjkbhrufiytjehbgajvd.supabase.co";
 const SUPABASE_KEY="sb_publishable_znH1wEgQ9Jw1-SUOR1QLQQ_Nogz-QP_";
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const ADMIN_USER_ID="413e1109-2233-40ac-abef-d6014a9c66d5";
-const DEFAULT_SETTINGS={accent_color:"#35d99b",background_color:"#080b12",font_family:"Arial, sans-serif"};
+
+const DEFAULT_SETTINGS={
+  accent_color:"#792cff",
+  background_color:"#05020b",
+  font_family:"Arial, sans-serif"
+};
+
 const PAGE_ELEMENTS=[
- {key:"heroTag",name:"Hero label",selector:'[data-page-key="heroTag"]'},
- {key:"heroTitle",name:"Main homepage heading",selector:'[data-page-key="heroTitle"]'},
- {key:"heroDescription",name:"Homepage description",selector:'[data-page-key="heroDescription"]'},
- {key:"featuresTitle",name:"Features heading",selector:'[data-page-key="featuresTitle"]'},
- {key:"feature1Title",name:"Feature 1 heading",selector:'[data-page-key="feature1Title"]'},
- {key:"feature1Description",name:"Feature 1 description",selector:'[data-page-key="feature1Description"]'},
- {key:"feature2Title",name:"Feature 2 heading",selector:'[data-page-key="feature2Title"]'},
- {key:"feature2Description",name:"Feature 2 description",selector:'[data-page-key="feature2Description"]'},
- {key:"feature3Title",name:"Feature 3 heading",selector:'[data-page-key="feature3Title"]'},
- {key:"feature3Description",name:"Feature 3 description",selector:'[data-page-key="feature3Description"]'}
+  {key:"heroTitle",name:"Main homepage heading",selector:'[data-page-key="heroTitle"]'},
+  {key:"heroDescription",name:"Homepage description",selector:'[data-page-key="heroDescription"]'}
 ];
+
 let currentUser=null,myProfile=null,currentFriends=[],currentRequests=[],currentMode="signup";
 let currentSiteSettings={...DEFAULT_SETTINGS};
 let siteBlocks=[],pageEdits={},selectedBlockId=null,selectedPageKey=null;
 let studioPreview=false,studioMode="homepage",draggedBlockId=null;
 
 function el(id){return document.getElementById(id)}
-function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
-function showStatus(id,message,success=false){el(id).textContent=message;el(id).style.color=success?"#48e9ac":"#ff8585"}
+
+function escapeHTML(value){
+  return String(value??"").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  }[c]));
+}
+
+function showStatus(id,message,success=false){
+  el(id).textContent=message;
+  el(id).style.color=success?"#48e9ac":"#ff8585";
+}
+
 function closeModal(id){el(id).classList.remove("show")}
 function openModal(id){el(id).classList.add("show")}
 function getInitial(username){return(username||"?").trim().charAt(0).toUpperCase()}
+
 function setAvatar(element,profile){
- element.innerHTML="";
- if(profile?.avatar_url){const image=document.createElement("img");image.src=profile.avatar_url;image.alt="Profile picture";element.appendChild(image)}
- else element.textContent=getInitial(profile?.username);
+  element.innerHTML="";
+  if(profile?.avatar_url){
+    const image=document.createElement("img");
+    image.src=profile.avatar_url;
+    image.alt="Profile picture";
+    element.appendChild(image);
+  }else element.textContent=getInitial(profile?.username);
 }
-function safeColor(value,fallback){return/^#[0-9a-fA-F]{6}$/.test(value||"")?value:fallback}
+
+function safeColor(value,fallback){
+  return /^#[0-9a-fA-F]{6}$/.test(value||"")?value:fallback;
+}
+
 function safeImageUrl(url){
- try{const parsed=new URL(url);return parsed.protocol==="https:"?url:""}catch{return""}
+  try{
+    const parsed=new URL(url);
+    return parsed.protocol==="https:"?url:"";
+  }catch{return""}
 }
 
 /* SETTINGS */
+
 function applySettings(settings){
- const fonts=["Arial, sans-serif","Trebuchet MS, sans-serif","Verdana, sans-serif","system-ui, sans-serif"];
- const accent=safeColor(settings.accent_color,DEFAULT_SETTINGS.accent_color);
- const background=safeColor(settings.background_color,DEFAULT_SETTINGS.background_color);
- const font=fonts.includes(settings.font_family)?settings.font_family:DEFAULT_SETTINGS.font_family;
- document.documentElement.style.setProperty("--accent",accent);
- document.documentElement.style.setProperty("--page-bg",background);
- document.documentElement.style.setProperty("--font",font);
+  const fonts=["Arial, sans-serif","Trebuchet MS, sans-serif","Verdana, sans-serif","system-ui, sans-serif"];
+  const accent=safeColor(settings.accent_color,DEFAULT_SETTINGS.accent_color);
+  const background=safeColor(settings.background_color,DEFAULT_SETTINGS.background_color);
+  const font=fonts.includes(settings.font_family)?settings.font_family:DEFAULT_SETTINGS.font_family;
+
+  document.documentElement.style.setProperty("--accent",accent);
+  document.documentElement.style.setProperty("--page-bg",background);
+  document.documentElement.style.setProperty("--font",font);
 }
+
 async function loadSettings(){
- const{data,error}=await supabaseClient.from("site_settings").select("accent_color,background_color,font_family").eq("id",1).maybeSingle();
- if(!error&&data)currentSiteSettings={...DEFAULT_SETTINGS,...data};
- applySettings(currentSiteSettings);
+  const{data,error}=await supabaseClient.from("site_settings")
+    .select("accent_color,background_color,font_family").eq("id",1).maybeSingle();
+
+  if(!error&&data)currentSiteSettings={...DEFAULT_SETTINGS,...data};
+  applySettings(currentSiteSettings);
 }
-el("designButton").onclick=()=>{if(currentUser?.id===ADMIN_USER_ID)openStudio()};
-["designAccent","designBackground","designFont"].forEach(id=>el(id).addEventListener("input",()=>applySettings({
- accent_color:el("designAccent").value,background_color:el("designBackground").value,font_family:el("designFont").value
-})));
+
+el("designButton").onclick=()=>{
+  if(currentUser?.id===ADMIN_USER_ID)openStudio();
+};
+
+["designAccent","designBackground","designFont"].forEach(id=>{
+  el(id).addEventListener("input",()=>{
+    applySettings({
+      accent_color:el("designAccent").value,
+      background_color:el("designBackground").value,
+      font_family:el("designFont").value
+    });
+  });
+});
+
 el("saveDesignButton").onclick=async()=>{
- if(currentUser?.id!==ADMIN_USER_ID)return;
- const button=el("saveDesignButton");button.disabled=true;button.textContent="Publishing...";
- const settings={accent_color:el("designAccent").value,background_color:el("designBackground").value,font_family:el("designFont").value};
- const{error}=await supabaseClient.from("site_settings").upsert({id:1,...settings,updated_at:new Date().toISOString()},{onConflict:"id"});
- button.disabled=false;button.textContent="Publish Colors";
- if(error){showStatus("designMessage",error.message);return}
- currentSiteSettings=settings;applySettings(settings);showStatus("designMessage","Colors published!",true);
+  if(currentUser?.id!==ADMIN_USER_ID)return;
+  const button=el("saveDesignButton");
+  button.disabled=true;
+  button.textContent="Publishing...";
+
+  const settings={
+    accent_color:el("designAccent").value,
+    background_color:el("designBackground").value,
+    font_family:el("designFont").value
+  };
+
+  const{error}=await supabaseClient.from("site_settings")
+    .upsert({id:1,...settings,updated_at:new Date().toISOString()},{onConflict:"id"});
+
+  button.disabled=false;
+  button.textContent="Publish Colors";
+
+  if(error){showStatus("designMessage",error.message);return}
+  currentSiteSettings=settings;
+  applySettings(settings);
+  showStatus("designMessage","Colors published!",true);
 };
 
 /* PAGE EDITOR */
+
 function applyPageEdits(){
- PAGE_ELEMENTS.forEach(item=>{
-  const target=document.querySelector(item.selector);
-  if(!target)return;
-  const edit=pageEdits[item.key];
-  if(!edit)return;
-  if(typeof edit.text==="string")target.innerHTML=escapeHTML(edit.text).replace(/\n/g,"<br>");
-  if(edit.color)target.style.color=safeColor(edit.color,"#ffffff");
-  if(edit.background)target.style.backgroundColor=safeColor(edit.background,"transparent");
-  if(edit.size)target.style.fontSize=Math.max(10,Math.min(100,Number(edit.size)))+"px";
-  if(["left","center","right"].includes(edit.align))target.style.textAlign=edit.align;
- }
- );
+  PAGE_ELEMENTS.forEach(item=>{
+    const target=document.querySelector(item.selector);
+    if(!target)return;
+    const edit=pageEdits[item.key];
+    if(!edit)return;
+
+    if(typeof edit.text==="string")target.textContent=edit.text;
+    if(edit.color)target.style.color=safeColor(edit.color,"#ffffff");
+    if(edit.background)target.style.backgroundColor=safeColor(edit.background,"transparent");
+    if(edit.size)target.style.fontSize=Math.max(10,Math.min(100,Number(edit.size)))+"px";
+    if(["left","center","right"].includes(edit.align))target.style.textAlign=edit.align;
+  });
 }
+
 function getPageText(key){
- const item=PAGE_ELEMENTS.find(x=>x.key===key),target=item&&document.querySelector(item.selector);
- return target?target.innerText:"";
+  const item=PAGE_ELEMENTS.find(x=>x.key===key);
+  const target=item&&document.querySelector(item.selector);
+  return target?target.innerText:"";
 }
+
 function renderPageElementList(){
- const list=el("pageElementList");list.innerHTML="";
- PAGE_ELEMENTS.forEach(item=>{
-  const button=document.createElement("div");button.className="page-edit-item"+(selectedPageKey===item.key?" selected":"");
-  const small=document.createElement("small");small.textContent="Homepage element";
-  const strong=document.createElement("strong");strong.textContent=item.name;
-  button.append(small,strong);button.onclick=()=>selectPageElement(item.key);list.appendChild(button);
- });
+  const list=el("pageElementList");
+  list.innerHTML="";
+
+  PAGE_ELEMENTS.forEach(item=>{
+    const button=document.createElement("div");
+    button.className="page-edit-item"+(selectedPageKey===item.key?" selected":"");
+
+    const small=document.createElement("small");
+    small.textContent="Homepage element";
+
+    const strong=document.createElement("strong");
+    strong.textContent=item.name;
+
+    button.append(small,strong);
+    button.onclick=()=>selectPageElement(item.key);
+    list.appendChild(button);
+  });
 }
+
 function selectPageElement(key){
- selectedPageKey=key;
- const edit=pageEdits[key]||{};
- el("pageEditorName").textContent=PAGE_ELEMENTS.find(x=>x.key===key)?.name||key;
- el("pageEditText").value=edit.text??getPageText(key);
- el("pageEditColor").value=safeColor(edit.color,"#ffffff");
- el("pageEditBackground").value=safeColor(edit.background,"#080b12");
- el("pageEditSize").value=edit.size||18;
- el("pageEditAlign").value=edit.align||"left";
- el("pageEditor").hidden=false;
- renderPageElementList();
- renderHomepagePreview();
+  selectedPageKey=key;
+  const edit=pageEdits[key]||{};
+
+  el("pageEditorName").textContent=PAGE_ELEMENTS.find(x=>x.key===key)?.name||key;
+  el("pageEditText").value=edit.text??getPageText(key);
+  el("pageEditColor").value=safeColor(edit.color,"#ffffff");
+  el("pageEditBackground").value=safeColor(edit.background,"#080b12");
+  el("pageEditSize").value=edit.size||18;
+  el("pageEditAlign").value=edit.align||"left";
+
+  el("pageEditor").hidden=false;
+  renderPageElementList();
+  renderHomepagePreview();
 }
+
 function updatePageElement(){
- if(!selectedPageKey)return;
- pageEdits[selectedPageKey]={
-  text:el("pageEditText").value,
-  color:el("pageEditColor").value,
-  background:el("pageEditBackground").value,
-  size:Math.max(10,Math.min(100,Number(el("pageEditSize").value)||18)),
-  align:el("pageEditAlign").value
- };
- renderHomepagePreview();
+  if(!selectedPageKey)return;
+
+  pageEdits[selectedPageKey]={
+    text:el("pageEditText").value,
+    color:el("pageEditColor").value,
+    background:el("pageEditBackground").value,
+    size:Math.max(10,Math.min(100,Number(el("pageEditSize").value)||18)),
+    align:el("pageEditAlign").value
+  };
+
+  renderHomepagePreview();
 }
+
 ["pageEditText","pageEditColor","pageEditBackground","pageEditSize","pageEditAlign"].forEach(id=>{
- el(id).addEventListener("input",updatePageElement);
- el(id).addEventListener("change",updatePageElement);
+  el(id).addEventListener("input",updatePageElement);
+  el(id).addEventListener("change",updatePageElement);
 });
+
 el("resetPageElement").onclick=()=>{
- if(!selectedPageKey)return;
- delete pageEdits[selectedPageKey];
- selectPageElement(selectedPageKey);
+  if(!selectedPageKey)return;
+  delete pageEdits[selectedPageKey];
+  selectPageElement(selectedPageKey);
 };
 
 /* HOMEPAGE PREVIEW */
+
 function renderHomepagePreview(){
- const canvas=el("studioCanvas");
- const clone=el("landing").cloneNode(true);
- clone.id="studioLandingPreview";
- clone.style.display="block";
- clone.querySelectorAll("button").forEach(button=>{button.disabled=true;button.removeAttribute("onclick")});
- clone.querySelectorAll("a").forEach(a=>a.removeAttribute("href"));
- clone.querySelectorAll("[data-page-key]").forEach(target=>{
-  const key=target.dataset.pageKey,edit=pageEdits[key];
-  target.style.cursor="pointer";
-  target.style.outline=key===selectedPageKey?"2px solid var(--accent)":"";
-  target.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();selectPageElement(key)});
-  if(edit){
-   if(typeof edit.text==="string")target.innerHTML=escapeHTML(edit.text).replace(/\n/g,"<br>");
-   if(edit.color)target.style.color=safeColor(edit.color,"#ffffff");
-   if(edit.background)target.style.backgroundColor=safeColor(edit.background,"transparent");
-   if(edit.size)target.style.fontSize=Math.max(10,Math.min(100,Number(edit.size)))+"px";
-   if(edit.align)target.style.textAlign=edit.align;
-  }
- });
- canvas.innerHTML="";
- const wrap=document.createElement("div");wrap.className="page-preview";wrap.appendChild(clone);canvas.appendChild(wrap);
- el("studioBlockCount").textContent=PAGE_ELEMENTS.length+" editable elements";
+  const canvas=el("studioCanvas");
+  const clone=el("landing").cloneNode(true);
+
+  clone.id="studioLandingPreview";
+  clone.style.display="block";
+
+  clone.querySelectorAll("button").forEach(button=>{
+    button.disabled=true;
+    button.removeAttribute("onclick");
+  });
+
+  clone.querySelectorAll("a").forEach(a=>a.removeAttribute("href"));
+
+  clone.querySelectorAll("[data-page-key]").forEach(target=>{
+    const key=target.dataset.pageKey;
+    const edit=pageEdits[key];
+
+    target.style.cursor="pointer";
+    target.style.outline=key===selectedPageKey?"2px solid var(--accent)":"";
+
+    target.addEventListener("click",event=>{
+      event.preventDefault();
+      event.stopPropagation();
+      selectPageElement(key);
+    });
+
+    if(edit){
+      if(typeof edit.text==="string")target.textContent=edit.text;
+      if(edit.color)target.style.color=safeColor(edit.color,"#ffffff");
+      if(edit.background)target.style.backgroundColor=safeColor(edit.background,"transparent");
+      if(edit.size)target.style.fontSize=Math.max(10,Math.min(100,Number(edit.size)))+"px";
+      if(edit.align)target.style.textAlign=edit.align;
+    }
+  });
+
+  canvas.innerHTML="";
+  const wrap=document.createElement("div");
+  wrap.className="page-preview";
+  wrap.appendChild(clone);
+  canvas.appendChild(wrap);
+
+  el("studioBlockCount").textContent=PAGE_ELEMENTS.length+" editable elements";
 }
+
 el("editHomepageButton").onclick=()=>{
- studioMode="homepage";selectedPageKey=null;
- el("homepageTools").hidden=false;el("blockTools").hidden=true;el("pageEditor").hidden=true;
- el("studioWorkspaceTitle").textContent="Homepage editor";
- renderPageElementList();renderHomepagePreview();
+  studioMode="homepage";
+  selectedPageKey=null;
+  el("homepageTools").hidden=false;
+  el("blockTools").hidden=true;
+  el("pageEditor").hidden=true;
+  el("studioWorkspaceTitle").textContent="Homepage editor";
+  renderPageElementList();
+  renderHomepagePreview();
 };
+
 el("addContentButton").onclick=()=>{
- studioMode="blocks";selectedBlockId=null;
- el("homepageTools").hidden=true;el("blockTools").hidden=false;el("pageEditor").hidden=true;
- el("studioWorkspaceTitle").textContent="Custom website content";
- renderStudio();
+  studioMode="blocks";
+  selectedBlockId=null;
+  el("homepageTools").hidden=true;
+  el("blockTools").hidden=false;
+  el("pageEditor").hidden=true;
+  el("studioWorkspaceTitle").textContent="Custom website content";
+  renderStudio();
 };
 
 /* CUSTOM BLOCK EDITOR */
+
 function newBlock(type){
- return{id:crypto.randomUUID(),type,content:type==="heading"?"Your new heading":type==="text"?"Write something here...":type==="section"?"Your custom section":"",size:type==="heading"?32:18,align:"left",color:"#ffffff",background:"#111925",width:"100%",imageUrl:""};
+  return{
+    id:crypto.randomUUID(),
+    type,
+    content:type==="heading"?"Your new heading":type==="text"?"Write something here...":type==="section"?"Your custom section":"",
+    size:type==="heading"?32:18,
+    align:"left",
+    color:"#ffffff",
+    background:"#111925",
+    width:"100%",
+    imageUrl:""
+  };
 }
+
 function addBlock(type){
- const block=newBlock(type);siteBlocks.push(block);selectedBlockId=block.id;renderStudio();selectBlock(block.id);
+  const block=newBlock(type);
+  siteBlocks.push(block);
+  selectedBlockId=block.id;
+  renderStudio();
+  selectBlock(block.id);
 }
-function getSelectedBlock(){return siteBlocks.find(b=>b.id===selectedBlockId)}
+
+function getSelectedBlock(){
+  return siteBlocks.find(b=>b.id===selectedBlockId);
+}
+
 function blockMarkup(block){
- const width=["100%","80%","60%","40%"].includes(block.width)?block.width:"100%";
- const size=Math.min(64,Math.max(10,Number(block.size)||18));
- const align=["left","center","right"].includes(block.align)?block.align:"left";
- const color=safeColor(block.color,"#ffffff"),background=safeColor(block.background,"#111925");
- const style=`width:${width};font-size:${size}px;text-align:${align};color:${color};background:${background};margin-left:${align==="center"?"auto":"0"};margin-right:${align==="center"?"auto":"0"}`;
- let content="";
- if(block.type==="image"){
-  const src=safeImageUrl(block.imageUrl);
-  content=src?`<img src="${escapeHTML(src)}" alt="Custom website image">`:"<p>Image not uploaded yet.</p>";
- }else if(block.type==="heading")content=`<h2 style="font-size:${size}px">${escapeHTML(block.content)}</h2>`;
- else if(block.type==="section")content=`<div class="studio-block-label">CUSTOM SECTION</div><h3 style="font-size:${size}px">${escapeHTML(block.content)}</h3>`;
- else content=`<p style="font-size:${size}px">${escapeHTML(block.content)}</p>`;
- return `<div class="public-block ${block.type==="section"?"section-block":""}" style="${style}">${content}</div>`;
+  const width=["100%","80%","60%","40%"].includes(block.width)?block.width:"100%";
+  const size=Math.min(64,Math.max(10,Number(block.size)||18));
+  const align=["left","center","right"].includes(block.align)?block.align:"left";
+  const color=safeColor(block.color,"#ffffff");
+  const background=safeColor(block.background,"#111925");
+
+  const style=`width:${width};font-size:${size}px;text-align:${align};color:${color};background:${background};margin-left:${align==="center"?"auto":"0"};margin-right:${align==="center"?"auto":"0"}`;
+  let content="";
+
+  if(block.type==="image"){
+    const src=safeImageUrl(block.imageUrl);
+    content=src?`<img src="${escapeHTML(src)}" alt="Custom website image">`:"<p>Image not uploaded yet.</p>";
+  }else if(block.type==="heading"){
+    content=`<h2 style="font-size:${size}px">${escapeHTML(block.content)}</h2>`;
+  }else if(block.type==="section"){
+    content=`<div class="studio-block-label">CUSTOM SECTION</div><h3 style="font-size:${size}px">${escapeHTML(block.content)}</h3>`;
+  }else{
+    content=`<p style="font-size:${size}px">${escapeHTML(block.content)}</p>`;
+  }
+
+  return `<div class="public-block ${block.type==="section"?"section-block":""}" style="${style}">${content}</div>`;
 }
+
 function renderStudio(){
- const canvas=el("studioCanvas");canvas.innerHTML="";
- if(!siteBlocks.length)canvas.innerHTML='<div class="studio-empty">Your custom website content will appear here.<br>Use the buttons to add your first block!</div>';
- else siteBlocks.forEach((block,index)=>{
-  const wrapper=document.createElement("div");
-  wrapper.className="studio-block"+(block.id===selectedBlockId?" selected":"");
-  wrapper.draggable=!studioPreview;wrapper.dataset.id=block.id;
-  wrapper.innerHTML=`<div class="studio-block-label">${escapeHTML(block.type)} · Block ${index+1}</div>${blockMarkup(block)}`;
-  wrapper.onclick=()=>{if(!studioPreview)selectBlock(block.id)};
-  wrapper.addEventListener("dragstart",event=>{draggedBlockId=block.id;event.dataTransfer.effectAllowed="move";wrapper.classList.add("dragging")});
-  wrapper.addEventListener("dragend",()=>{draggedBlockId=null;wrapper.classList.remove("dragging");document.querySelectorAll(".studio-block").forEach(x=>x.classList.remove("drag-over"))});
-  wrapper.addEventListener("dragover",event=>{if(!studioPreview){event.preventDefault();wrapper.classList.add("drag-over")}});
-  wrapper.addEventListener("dragleave",()=>wrapper.classList.remove("drag-over"));
-  wrapper.addEventListener("drop",event=>{
-   event.preventDefault();wrapper.classList.remove("drag-over");
-   if(!draggedBlockId||draggedBlockId===block.id)return;
-   const from=siteBlocks.findIndex(b=>b.id===draggedBlockId),to=siteBlocks.findIndex(b=>b.id===block.id);
-   if(from<0||to<0)return;
-   const moved=siteBlocks.splice(from,1)[0];siteBlocks.splice(to,0,moved);renderStudio();
-  });
-  canvas.appendChild(wrapper);
- });
- el("studioBlockCount").textContent=siteBlocks.length+" blocks";
- el("studioPreviewButton").textContent=studioPreview?"✏️ Edit Design":"👁 Preview";
- el("blockEditor").hidden=studioPreview||!getSelectedBlock();
- el("noSelection").hidden=studioPreview||!!getSelectedBlock();
+  const canvas=el("studioCanvas");
+  canvas.innerHTML="";
+
+  if(!siteBlocks.length){
+    canvas.innerHTML='<div class="studio-empty">Your custom website content will appear here.<br>Use the buttons to add your first block!</div>';
+  }else{
+    siteBlocks.forEach((block,index)=>{
+      const wrapper=document.createElement("div");
+      wrapper.className="studio-block"+(block.id===selectedBlockId?" selected":"");
+      wrapper.draggable=!studioPreview;
+      wrapper.dataset.id=block.id;
+      wrapper.innerHTML=`<div class="studio-block-label">${escapeHTML(block.type)} · Block ${index+1}</div>${blockMarkup(block)}`;
+
+      wrapper.onclick=()=>{
+        if(!studioPreview)selectBlock(block.id);
+      };
+
+      wrapper.addEventListener("dragstart",event=>{
+        draggedBlockId=block.id;
+        event.dataTransfer.effectAllowed="move";
+        wrapper.classList.add("dragging");
+      });
+
+      wrapper.addEventListener("dragend",()=>{
+        draggedBlockId=null;
+        wrapper.classList.remove("dragging");
+        document.querySelectorAll(".studio-block").forEach(x=>x.classList.remove("drag-over"));
+      });
+
+      wrapper.addEventListener("dragover",event=>{
+        if(!studioPreview){
+          event.preventDefault();
+          wrapper.classList.add("drag-over");
+        }
+      });
+
+      wrapper.addEventListener("dragleave",()=>wrapper.classList.remove("drag-over"));
+
+      wrapper.addEventListener("drop",event=>{
+        event.preventDefault();
+        wrapper.classList.remove("drag-over");
+
+        if(!draggedBlockId||draggedBlockId===block.id)return;
+
+        const from=siteBlocks.findIndex(b=>b.id===draggedBlockId);
+        const to=siteBlocks.findIndex(b=>b.id===block.id);
+
+        if(from<0||to<0)return;
+
+        const moved=siteBlocks.splice(from,1)[0];
+        siteBlocks.splice(to,0,moved);
+        renderStudio();
+      });
+
+      canvas.appendChild(wrapper);
+    });
+  }
+
+  el("studioBlockCount").textContent=siteBlocks.length+" blocks";
+  el("studioPreviewButton").textContent=studioPreview?"✏️ Edit Design":"👁 Preview";
+  el("blockEditor").hidden=studioPreview||!getSelectedBlock();
+  el("noSelection").hidden=studioPreview||!!getSelectedBlock();
 }
+
 function selectBlock(id){
- selectedBlockId=id;const b=getSelectedBlock();if(!b)return;
- el("blockText").value=b.content||"";el("blockText").disabled=b.type==="image";
- el("blockSize").value=String(b.size||18);el("blockAlign").value=b.align||"left";
- el("blockColor").value=b.color||"#ffffff";el("blockBackground").value=b.background||"#111925";
- el("blockWidth").value=b.width||"100%";el("blockEditor").hidden=studioPreview;el("noSelection").hidden=true;
- renderStudio();
+  selectedBlockId=id;
+  const b=getSelectedBlock();
+  if(!b)return;
+
+  el("blockText").value=b.content||"";
+  el("blockText").disabled=b.type==="image";
+  el("blockSize").value=String(b.size||18);
+  el("blockAlign").value=b.align||"left";
+  el("blockColor").value=b.color||"#ffffff";
+  el("blockBackground").value=b.background||"#111925";
+  el("blockWidth").value=b.width||"100%";
+  el("blockEditor").hidden=studioPreview;
+  el("noSelection").hidden=true;
+
+  renderStudio();
 }
+
 function updateSelectedBlock(){
- const b=getSelectedBlock();if(!b)return;
- b.content=el("blockText").value;b.size=Number(el("blockSize").value);
- b.align=el("blockAlign").value;b.color=el("blockColor").value;
- b.background=el("blockBackground").value;b.width=el("blockWidth").value;
- renderStudio();
+  const b=getSelectedBlock();
+  if(!b)return;
+
+  b.content=el("blockText").value;
+  b.size=Number(el("blockSize").value);
+  b.align=el("blockAlign").value;
+  b.color=el("blockColor").value;
+  b.background=el("blockBackground").value;
+  b.width=el("blockWidth").value;
+
+  renderStudio();
 }
+
 ["blockText","blockSize","blockAlign","blockColor","blockBackground","blockWidth"].forEach(id=>{
- el(id).addEventListener("input",updateSelectedBlock);
- el(id).addEventListener("change",updateSelectedBlock);
+  el(id).addEventListener("input",updateSelectedBlock);
+  el(id).addEventListener("change",updateSelectedBlock);
 });
+
 el("addHeading").onclick=()=>addBlock("heading");
 el("addText").onclick=()=>addBlock("text");
 el("addSection").onclick=()=>addBlock("section");
 el("addImage").onclick=()=>el("studioImageFile").click();
+
 el("studioImageFile").addEventListener("change",async()=>{
- const file=el("studioImageFile").files[0];if(!file)return;
- if(!["image/jpeg","image/png","image/webp"].includes(file.type)){showStatus("studioMessage","Choose a JPG, PNG, or WEBP image.");return}
- if(file.size>5*1024*1024){showStatus("studioMessage","Image must be smaller than 5 MB.");return}
- const block=newBlock("image");siteBlocks.push(block);selectedBlockId=block.id;renderStudio();selectBlock(block.id);
- const button=el("publishStudioButton");button.disabled=true;
- showStatus("studioMessage","Uploading image...",true);
- try{
-  const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
-  const path="admin/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;
-  const{error}=await supabaseClient.storage.from("site-assets").upload(path,file,{contentType:file.type,cacheControl:"3600",upsert:false});
-  if(error)throw error;
-  const{data}=supabaseClient.storage.from("site-assets").getPublicUrl(path);
-  block.imageUrl=data.publicUrl;renderStudio();selectBlock(block.id);
-  showStatus("studioMessage","Image added! Publish your website to make it public.",true);
- }catch(error){
-  siteBlocks=siteBlocks.filter(b=>b.id!==block.id);selectedBlockId=null;renderStudio();showStatus("studioMessage",error.message);
- }finally{button.disabled=false;el("studioImageFile").value=""}
+  const file=el("studioImageFile").files[0];
+  if(!file)return;
+
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+    showStatus("studioMessage","Choose a JPG, PNG, or WEBP image.");
+    return;
+  }
+
+  if(file.size>5*1024*1024){
+    showStatus("studioMessage","Image must be smaller than 5 MB.");
+    return;
+  }
+
+  const block=newBlock("image");
+  siteBlocks.push(block);
+  selectedBlockId=block.id;
+  renderStudio();
+  selectBlock(block.id);
+
+  const button=el("publishStudioButton");
+  button.disabled=true;
+  showStatus("studioMessage","Uploading image...",true);
+
+  try{
+    const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+    const path="admin/"+Date.now()+"-"+crypto.randomUUID()+"."+ext;
+
+    const{error}=await supabaseClient.storage.from("site-assets").upload(path,file,{
+      contentType:file.type,
+      cacheControl:"3600",
+      upsert:false
+    });
+
+    if(error)throw error;
+
+    const{data}=supabaseClient.storage.from("site-assets").getPublicUrl(path);
+    block.imageUrl=data.publicUrl;
+    renderStudio();
+    selectBlock(block.id);
+    showStatus("studioMessage","Image added! Publish your website to make it public.",true);
+  }catch(error){
+    siteBlocks=siteBlocks.filter(b=>b.id!==block.id);
+    selectedBlockId=null;
+    renderStudio();
+    showStatus("studioMessage",error.message);
+  }finally{
+    button.disabled=false;
+    el("studioImageFile").value="";
+  }
 });
+
 el("deleteBlock").onclick=()=>{
- if(!selectedBlockId)return;
- siteBlocks=siteBlocks.filter(b=>b.id!==selectedBlockId);selectedBlockId=null;renderStudio();
+  if(!selectedBlockId)return;
+  siteBlocks=siteBlocks.filter(b=>b.id!==selectedBlockId);
+  selectedBlockId=null;
+  renderStudio();
 };
+
 function moveSelected(direction){
- const index=siteBlocks.findIndex(b=>b.id===selectedBlockId),next=index+direction;
- if(index<0||next<0||next>=siteBlocks.length)return;
- [siteBlocks[index],siteBlocks[next]]=[siteBlocks[next],siteBlocks[index]];renderStudio();
+  const index=siteBlocks.findIndex(b=>b.id===selectedBlockId);
+  const next=index+direction;
+  if(index<0||next<0||next>=siteBlocks.length)return;
+  [siteBlocks[index],siteBlocks[next]]=[siteBlocks[next],siteBlocks[index]];
+  renderStudio();
 }
+
 el("moveBlockUp").onclick=()=>moveSelected(-1);
 el("moveBlockDown").onclick=()=>moveSelected(1);
+
 el("studioPreviewButton").onclick=()=>{
- studioPreview=!studioPreview;
- if(studioMode==="blocks")renderStudio();
- else renderHomepagePreview();
+  studioPreview=!studioPreview;
+  if(studioMode==="blocks")renderStudio();
+  else renderHomepagePreview();
 };
+
 el("openColorsButton").onclick=()=>{
- closeModal("studioModal");
- el("designAccent").value=currentSiteSettings.accent_color;
- el("designBackground").value=currentSiteSettings.background_color;
- el("designFont").value=currentSiteSettings.font_family;
- openModal("designModal");
+  closeModal("studioModal");
+  el("designAccent").value=currentSiteSettings.accent_color;
+  el("designBackground").value=currentSiteSettings.background_color;
+  el("designFont").value=currentSiteSettings.font_family;
+  openModal("designModal");
 };
+
 function openStudio(){
- if(currentUser?.id!==ADMIN_USER_ID)return;
- studioPreview=false;studioMode="homepage";selectedPageKey=null;selectedBlockId=null;
- el("homepageTools").hidden=false;el("blockTools").hidden=true;el("pageEditor").hidden=true;
- el("studioMessage").textContent="";
- renderPageElementList();renderHomepagePreview();openModal("studioModal");
+  if(currentUser?.id!==ADMIN_USER_ID)return;
+
+  studioPreview=false;
+  studioMode="homepage";
+  selectedPageKey=null;
+  selectedBlockId=null;
+
+  el("homepageTools").hidden=false;
+  el("blockTools").hidden=true;
+  el("pageEditor").hidden=true;
+  el("studioMessage").textContent="";
+
+  renderPageElementList();
+  renderHomepagePreview();
+  openModal("studioModal");
 }
 
 /* PUBLISH / LOAD WEBSITE CONTENT */
+
 el("publishStudioButton").onclick=async()=>{
- if(currentUser?.id!==ADMIN_USER_ID)return;
- const button=el("publishStudioButton");button.disabled=true;button.textContent="Publishing...";
- try{
-  const safeBlocks=siteBlocks.map(b=>({
-   id:String(b.id),type:["heading","text","section","image"].includes(b.type)?b.type:"text",
-   content:String(b.content||"").slice(0,5000),size:Number(b.size)||18,
-   align:b.align,width:b.width,color:safeColor(b.color,"#ffffff"),
-   background:safeColor(b.background,"#111925"),imageUrl:safeImageUrl(b.imageUrl)
-  }));
-  const safePageEdits={};
-  PAGE_ELEMENTS.forEach(item=>{
-   const edit=pageEdits[item.key];if(!edit)return;
-   safePageEdits[item.key]={
-    text:String(edit.text??"").slice(0,2000),
-    color:safeColor(edit.color,"#ffffff"),
-    background:safeColor(edit.background,"#080b12"),
-    size:Math.max(10,Math.min(100,Number(edit.size)||18)),
-    align:["left","center","right"].includes(edit.align)?edit.align:"left"
-   };
-  });
-  const{error}=await supabaseClient.from("site_content").upsert({
-   id:1,content:{blocks:safeBlocks,pageEdits:safePageEdits},updated_at:new Date().toISOString()
-  },{onConflict:"id"});
-  if(error)throw error;
-  siteBlocks=safeBlocks;pageEdits=safePageEdits;
-  applyPageEdits();renderPublishedContent();
-  showStatus("studioMessage","Your website has been published! Visitors can now see your changes.",true);
- }catch(error){showStatus("studioMessage","Publish failed: "+error.message)}
- finally{button.disabled=false;button.textContent="🚀 Publish Website"}
+  if(currentUser?.id!==ADMIN_USER_ID)return;
+
+  const button=el("publishStudioButton");
+  button.disabled=true;
+  button.textContent="Publishing...";
+
+  try{
+    const safeBlocks=siteBlocks.map(b=>({
+      id:String(b.id),
+      type:["heading","text","section","image"].includes(b.type)?b.type:"text",
+      content:String(b.content||"").slice(0,5000),
+      size:Number(b.size)||18,
+      align:b.align,
+      width:b.width,
+      color:safeColor(b.color,"#ffffff"),
+      background:safeColor(b.background,"#111925"),
+      imageUrl:safeImageUrl(b.imageUrl)
+    }));
+
+    const safePageEdits={};
+
+    PAGE_ELEMENTS.forEach(item=>{
+      const edit=pageEdits[item.key];
+      if(!edit)return;
+
+      safePageEdits[item.key]={
+        text:String(edit.text??"").slice(0,2000),
+        color:safeColor(edit.color,"#ffffff"),
+        background:safeColor(edit.background,"#080b12"),
+        size:Math.max(10,Math.min(100,Number(edit.size)||18)),
+        align:["left","center","right"].includes(edit.align)?edit.align:"left"
+      };
+    });
+
+    const{error}=await supabaseClient.from("site_content").upsert({
+      id:1,
+      content:{blocks:safeBlocks,pageEdits:safePageEdits},
+      updated_at:new Date().toISOString()
+    },{onConflict:"id"});
+
+    if(error)throw error;
+
+    siteBlocks=safeBlocks;
+    pageEdits=safePageEdits;
+    applyPageEdits();
+    renderPublishedContent();
+
+    showStatus("studioMessage","Your website has been published! Visitors can now see your changes.",true);
+  }catch(error){
+    showStatus("studioMessage","Publish failed: "+error.message);
+  }finally{
+    button.disabled=false;
+    button.textContent="🚀 Publish Website";
+  }
 };
+
 async function loadSiteContent(){
- const{data,error}=await supabaseClient.from("site_content").select("content").eq("id",1).maybeSingle();
- if(error){console.warn("Site content:",error.message);return}
- const content=data?.content||{};
- if(Array.isArray(content.blocks))siteBlocks=content.blocks.filter(b=>b&&["heading","text","section","image"].includes(b.type));
- if(content.pageEdits&&typeof content.pageEdits==="object")pageEdits=content.pageEdits;
- applyPageEdits();renderPublishedContent();
+  const{data,error}=await supabaseClient.from("site_content")
+    .select("content").eq("id",1).maybeSingle();
+
+  if(error){
+    console.warn("Site content:",error.message);
+    return;
+  }
+
+  const content=data?.content||{};
+
+  if(Array.isArray(content.blocks)){
+    siteBlocks=content.blocks.filter(b=>b&&["heading","text","section","image"].includes(b.type));
+  }
+
+  if(content.pageEdits&&typeof content.pageEdits==="object"){
+    pageEdits=content.pageEdits;
+  }
+
+  applyPageEdits();
+  renderPublishedContent();
 }
+
 function renderPublishedContent(){
- [el("publicContent"),el("dashboardPublicContent")].forEach(target=>{
-  target.innerHTML="";
-  siteBlocks.forEach(block=>{
-   const holder=document.createElement("div");holder.innerHTML=blockMarkup(block);
-   if(holder.firstElementChild)target.appendChild(holder.firstElementChild);
+  [el("publicContent"),el("dashboardPublicContent")].forEach(target=>{
+    target.innerHTML="";
+
+    siteBlocks.forEach(block=>{
+      const holder=document.createElement("div");
+      holder.innerHTML=blockMarkup(block);
+      if(holder.firstElementChild)target.appendChild(holder.firstElementChild);
+    });
   });
- });
 }
 
 /* AUTH */
+
 function openAuth(mode){
- currentMode=mode;const signup=mode==="signup";
- el("authTitle").textContent=signup?"Join ClutchHub":"Welcome Back";
- el("authDescription").textContent=signup?"Create your gaming identity.":"Log in to your ClutchHub account.";
- el("authUsername").style.display=signup?"block":"none";el("authUsername").required=signup;
- el("authPassword").autocomplete=signup?"new-password":"current-password";
- el("authSubmit").textContent=signup?"Create Account":"Login";
- el("authSwitchText").textContent=signup?"Already have an account? ":"New to ClutchHub? ";
- el("authSwitchLink").textContent=signup?"Login":"Create Account";
- el("authSwitchLink").onclick=()=>openAuth(signup?"login":"signup");
- el("authMessage").textContent="";openModal("authModal");
+  currentMode=mode;
+  const signup=mode==="signup";
+
+  el("authTitle").textContent=signup?"Join ClutchHub":"Welcome Back";
+  el("authDescription").textContent=signup?"Create your gaming identity.":"Log in to your ClutchHub account.";
+  el("authUsername").style.display=signup?"block":"none";
+  el("authUsername").required=signup;
+  el("authPassword").autocomplete=signup?"new-password":"current-password";
+  el("authSubmit").textContent=signup?"Create Account":"Login";
+  el("authSwitchText").textContent=signup?"Already have an account? ":"New to ClutchHub? ";
+  el("authSwitchLink").textContent=signup?"Login":"Create Account";
+  el("authSwitchLink").onclick=()=>openAuth(signup?"login":"signup");
+  el("authMessage").textContent="";
+  openModal("authModal");
 }
+
 el("authForm").addEventListener("submit",async event=>{
- event.preventDefault();const button=el("authSubmit");button.disabled=true;button.textContent="Please wait...";
- const email=el("authEmail").value.trim(),password=el("authPassword").value,username=el("authUsername").value.trim();
- try{
-  if(currentMode==="signup"){
-   if(!/^[a-zA-Z0-9_]{3,24}$/.test(username))throw new Error("Username must be 3–24 characters using letters, numbers, or underscores.");
-   const{data,error}=await supabaseClient.auth.signUp({email,password,options:{data:{username}}});
-   if(error)throw error;
-   if(data.session&&data.user)await startDashboard(data.user);
-   else showStatus("authMessage","Account created! Check your email if confirmation is required.",true);
-  }else{
-   const{data,error}=await supabaseClient.auth.signInWithPassword({email,password});
-   if(error)throw error;await startDashboard(data.user);
+  event.preventDefault();
+
+  const button=el("authSubmit");
+  button.disabled=true;
+  button.textContent="Please wait...";
+
+  const email=el("authEmail").value.trim();
+  const password=el("authPassword").value;
+  const username=el("authUsername").value.trim();
+
+  try{
+    if(currentMode==="signup"){
+      if(!/^[a-zA-Z0-9_]{3,24}$/.test(username)){
+        throw new Error("Username must be 3–24 characters using letters, numbers, or underscores.");
+      }
+
+      const{data,error}=await supabaseClient.auth.signUp({
+        email,
+        password,
+        options:{data:{username}}
+      });
+
+      if(error)throw error;
+
+      if(data.session&&data.user)await startDashboard(data.user);
+      else showStatus("authMessage","Account created! Check your email if confirmation is required.",true);
+    }else{
+      const{data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+      if(error)throw error;
+      await startDashboard(data.user);
+    }
+  }catch(error){
+    showStatus("authMessage",error.message);
+  }finally{
+    button.disabled=false;
+    button.textContent=currentMode==="signup"?"Create Account":"Login";
   }
- }catch(error){showStatus("authMessage",error.message)}
- finally{button.disabled=false;button.textContent=currentMode==="signup"?"Create Account":"Login"}
 });
 
 /* PROFILES */
+
 async function ensureProfile(user){
- let{data,error}=await supabaseClient.from("profiles").select("*").eq("user_id",user.id).maybeSingle();
- if(error)throw error;
- if(!data){
-  let username=user.user_metadata?.username||user.email?.split("@")[0]||"Gamer";
-  const inserted=await supabaseClient.from("profiles").insert({user_id:user.id,username});
-  if(inserted.error&&inserted.error.code==="23505"){
-   username="player_"+user.id.slice(0,8);
-   const retry=await supabaseClient.from("profiles").insert({user_id:user.id,username});
-   if(retry.error)throw retry.error;
-  }else if(inserted.error)throw inserted.error;
-  const result=await supabaseClient.from("profiles").select("*").eq("user_id",user.id).single();
-  if(result.error)throw result.error;data=result.data;
- }
- return data;
-}
-async function updateProfile(){
- if(!currentUser)return;
- const button=el("saveProfileButton"),bio=el("editBio").value.trim(),file=el("avatarFile").files[0];
- if(bio.length>160){showStatus("profileMessage","Your bio is too long.");return}
- button.disabled=true;button.textContent="Saving...";
- try{
-  let avatarUrl=myProfile.avatar_url;
-  if(file){
-   if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Please choose a JPG, PNG, or WEBP image.");
-   if(file.size>3*1024*1024)throw new Error("Your picture must be smaller than 3 MB.");
-   const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
-   const path=currentUser.id+"/"+Date.now()+"."+ext;
-   const{error:uploadError}=await supabaseClient.storage.from("avatars").upload(path,file,{contentType:file.type,cacheControl:"3600",upsert:false});
-   if(uploadError)throw uploadError;
-   const{data}=supabaseClient.storage.from("avatars").getPublicUrl(path);avatarUrl=data.publicUrl;
-  }
-  const{data,error}=await supabaseClient.from("profiles").update({bio,avatar_url:avatarUrl,updated_at:new Date().toISOString()}).eq("user_id",currentUser.id).select().single();
-  if(error)throw error;myProfile=data;updateMyProfileUI();closeModal("editProfileModal");await refreshFriends();openMyProfile();
- }catch(error){showStatus("profileMessage",error.message)}
- finally{button.disabled=false;button.textContent="Save Profile"}
-}
-el("saveProfileButton").addEventListener("click",updateProfile);
-el("editBio").addEventListener("input",()=>el("bioCounter").textContent=el("editBio").value.length+"/160");
-el("avatarFile").addEventListener("change",()=>{
- const file=el("avatarFile").files[0];if(!file)return;
- const url=URL.createObjectURL(file);el("editAvatar").innerHTML="";
- const image=document.createElement("img");image.src=url;image.alt="Selected profile picture";el("editAvatar").appendChild(image);
-});
-function openEditProfile(){
- if(!myProfile)return;
- el("editBio").value=myProfile.bio||"";el("bioCounter").textContent=(myProfile.bio||"").length+"/160";
- el("avatarFile").value="";el("profileMessage").textContent="";setAvatar(el("editAvatar"),myProfile);openModal("editProfileModal");
-}
-function updateMyProfileUI(){
- if(!myProfile)return;
- const username=myProfile.username||"Gamer",bio=myProfile.bio||"You haven't added a bio yet.";
- el("topUsername").textContent=username;el("welcomeUsername").textContent=username;
- el("mainUsername").textContent=username;el("mainBio").textContent=bio;
- setAvatar(el("topAvatar"),myProfile);setAvatar(el("mainAvatar"),myProfile);
-}
-async function openMyProfile(){if(myProfile)await showProfile(myProfile.user_id)}
-async function showProfile(userId){
- try{
-  const{data,error}=await supabaseClient.from("profiles").select("*").eq("user_id",userId).single();
+  let{data,error}=await supabaseClient.from("profiles")
+    .select("*").eq("user_id",user.id).maybeSingle();
+
   if(error)throw error;
-  const profile=data,isMe=profile.user_id===currentUser.id;
-  el("viewUsername").textContent=profile.username;el("viewBio").textContent=profile.bio||"This member hasn't added a bio yet.";
-  el("viewMemberSince").textContent="ClutchHub Member";setAvatar(el("viewAvatar"),profile);
-  el("viewFriendCount").textContent=isMe?currentFriends.length:await getFriendCount(profile.user_id);
-  const actions=el("profileActions");actions.innerHTML="";
-  if(isMe){
-   const button=document.createElement("button");button.className="primary";button.textContent="Edit Profile";
-   button.onclick=()=>{closeModal("profileModal");openEditProfile()};actions.appendChild(button);
-  }else{
-   const already=currentFriends.some(f=>f.user_id===profile.user_id);
-   const button=document.createElement("button");button.className=already?"secondary":"primary";
-   button.textContent=already?"Already Friends":"Add Friend";button.disabled=already;
-   button.onclick=()=>sendFriendRequest(profile);actions.appendChild(button);
+
+  if(!data){
+    let username=user.user_metadata?.username||user.email?.split("@")[0]||"Gamer";
+
+    const inserted=await supabaseClient.from("profiles").insert({
+      user_id:user.id,
+      username
+    });
+
+    if(inserted.error&&inserted.error.code==="23505"){
+      username="player_"+user.id.slice(0,8);
+      const retry=await supabaseClient.from("profiles").insert({
+        user_id:user.id,
+        username
+      });
+      if(retry.error)throw retry.error;
+    }else if(inserted.error){
+      throw inserted.error;
+    }
+
+    const result=await supabaseClient.from("profiles")
+      .select("*").eq("user_id",user.id).single();
+
+    if(result.error)throw result.error;
+    data=result.data;
   }
-  openModal("profileModal");
- }catch(error){alert("Couldn't load profile: "+error.message)}
+
+  return data;
 }
+
+async function updateProfile(){
+  if(!currentUser)return;
+
+  const button=el("saveProfileButton");
+  const bio=el("editBio").value.trim();
+  const file=el("avatarFile").files[0];
+
+  if(bio.length>160){
+    showStatus("profileMessage","Your bio is too long.");
+    return;
+  }
+
+  button.disabled=true;
+  button.textContent="Saving...";
+
+  try{
+    let avatarUrl=myProfile.avatar_url;
+
+    if(file){
+      if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+        throw new Error("Please choose a JPG, PNG, or WEBP image.");
+      }
+
+      if(file.size>3*1024*1024){
+        throw new Error("Your picture must be smaller than 3 MB.");
+      }
+
+      const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+      const path=currentUser.id+"/"+Date.now()+"."+ext;
+
+      const{error:uploadError}=await supabaseClient.storage.from("avatars").upload(path,file,{
+        contentType:file.type,
+        cacheControl:"3600",
+        upsert:false
+      });
+
+      if(uploadError)throw uploadError;
+
+      const{data}=supabaseClient.storage.from("avatars").getPublicUrl(path);
+      avatarUrl=data.publicUrl;
+    }
+
+    const{data,error}=await supabaseClient.from("profiles")
+      .update({
+        bio,
+        avatar_url:avatarUrl,
+        updated_at:new Date().toISOString()
+      })
+      .eq("user_id",currentUser.id)
+      .select()
+      .single();
+
+    if(error)throw error;
+
+    myProfile=data;
+    updateMyProfileUI();
+    closeModal("editProfileModal");
+    await refreshFriends();
+    openMyProfile();
+  }catch(error){
+    showStatus("profileMessage",error.message);
+  }finally{
+    button.disabled=false;
+    button.textContent="Save Profile";
+  }
+}
+
+el("saveProfileButton").addEventListener("click",updateProfile);
+
+el("editBio").addEventListener("input",()=>{
+  el("bioCounter").textContent=el("editBio").value.length+"/160";
+});
+
+el("avatarFile").addEventListener("change",()=>{
+  const file=el("avatarFile").files[0];
+  if(!file)return;
+
+  const url=URL.createObjectURL(file);
+  el("editAvatar").innerHTML="";
+
+  const image=document.createElement("img");
+  image.src=url;
+  image.alt="Selected profile picture";
+  el("editAvatar").appendChild(image);
+});
+
+function openEditProfile(){
+  if(!myProfile)return;
+
+  el("editBio").value=myProfile.bio||"";
+  el("bioCounter").textContent=(myProfile.bio||"").length+"/160";
+  el("avatarFile").value="";
+  el("profileMessage").textContent="";
+  setAvatar(el("editAvatar"),myProfile);
+  openModal("editProfileModal");
+}
+
+function updateMyProfileUI(){
+  if(!myProfile)return;
+
+  const username=myProfile.username||"Gamer";
+  const bio=myProfile.bio||"You haven't added a bio yet.";
+
+  el("topUsername").textContent=username;
+  el("welcomeUsername").textContent=username;
+  el("mainUsername").textContent=username;
+  el("mainBio").textContent=bio;
+
+  setAvatar(el("topAvatar"),myProfile);
+  setAvatar(el("mainAvatar"),myProfile);
+}
+
+async function openMyProfile(){
+  if(myProfile)await showProfile(myProfile.user_id);
+}
+
+async function showProfile(userId){
+  try{
+    const{data,error}=await supabaseClient.from("profiles")
+      .select("*").eq("user_id",userId).single();
+
+    if(error)throw error;
+
+    const profile=data;
+    const isMe=profile.user_id===currentUser.id;
+
+    el("viewUsername").textContent=profile.username;
+    el("viewBio").textContent=profile.bio||"This member hasn't added a bio yet.";
+    el("viewMemberSince").textContent="ClutchHub Member";
+    setAvatar(el("viewAvatar"),profile);
+
+    el("viewFriendCount").textContent=isMe?currentFriends.length:await getFriendCount(profile.user_id);
+
+    const actions=el("profileActions");
+    actions.innerHTML="";
+
+    if(isMe){
+      const button=document.createElement("button");
+      button.className="primary";
+      button.textContent="Edit Profile";
+      button.onclick=()=>{
+        closeModal("profileModal");
+        openEditProfile();
+      };
+      actions.appendChild(button);
+    }else{
+      const already=currentFriends.some(f=>f.user_id===profile.user_id);
+      const button=document.createElement("button");
+      button.className=already?"secondary":"primary";
+      button.textContent=already?"Already Friends":"Add Friend";
+      button.disabled=already;
+      button.onclick=()=>sendFriendRequest(profile);
+      actions.appendChild(button);
+    }
+
+    openModal("profileModal");
+  }catch(error){
+    alert("Couldn't load profile: "+error.message);
+  }
+}
+
 async function getFriendCount(userId){
- const{count,error}=await supabaseClient.from("friend_requests").select("*",{count:"exact",head:true}).eq("status","accepted").or("sender_id.eq."+userId+",receiver_id.eq."+userId);
- return error?0:count||0;
+  const{count,error}=await supabaseClient.from("friend_requests")
+    .select("*",{count:"exact",head:true})
+    .eq("status","accepted")
+    .or("sender_id.eq."+userId+",receiver_id.eq."+userId);
+
+  return error?0:count||0;
 }
 
 /* FRIENDS */
-function openAddFriend(){el("friendSearchInput").value="";el("friendSearchResults").innerHTML="";openModal("addFriendModal")}
+
+function openAddFriend(){
+  el("friendSearchInput").value="";
+  el("friendSearchResults").innerHTML="";
+  openModal("addFriendModal");
+}
+
 el("friendSearchButton").addEventListener("click",searchMembers);
-el("friendSearchInput").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();searchMembers()}});
+
+el("friendSearchInput").addEventListener("keydown",event=>{
+  if(event.key==="Enter"){
+    event.preventDefault();
+    searchMembers();
+  }
+});
+
 async function searchMembers(){
- const username=el("friendSearchInput").value.trim();
- if(!username){el("friendSearchResults").textContent="Enter a username first.";return}
- el("friendSearchResults").textContent="Searching...";
- const{data,error}=await supabaseClient.from("profiles").select("user_id,username,bio,avatar_url").ilike("username",username).limit(1);
- if(error){el("friendSearchResults").textContent=error.message;return}
- if(!data?.length){el("friendSearchResults").textContent="No member found with that username.";return}
- const profile=data[0];
- if(profile.user_id===currentUser.id){el("friendSearchResults").textContent="That's your own username!";return}
- const card=document.createElement("div");card.className="request-item";
- const row=document.createElement("div");row.className="friend-item";
- const avatar=document.createElement("div");avatar.className="avatar";setAvatar(avatar,profile);
- const info=document.createElement("div");info.style.flex="1";info.style.minWidth="0";
- const name=document.createElement("div");name.className="friend-name";name.textContent=profile.username;
- const bio=document.createElement("div");bio.className="friend-status";bio.textContent=profile.bio||"ClutchHub Member";
- info.append(name,bio);row.append(avatar,info);
- const view=document.createElement("button");view.className="secondary";view.textContent="View Profile";view.style.width="100%";
- view.onclick=()=>{closeModal("addFriendModal");showProfile(profile.user_id)};
- const add=document.createElement("button");add.className="primary";add.textContent="Send Friend Request";add.style.width="100%";add.style.marginTop="8px";add.onclick=()=>sendFriendRequest(profile);
- card.append(row,view,add);el("friendSearchResults").innerHTML="";el("friendSearchResults").appendChild(card);
+  const username=el("friendSearchInput").value.trim();
+
+  if(!username){
+    el("friendSearchResults").textContent="Enter a username first.";
+    return;
+  }
+
+  el("friendSearchResults").textContent="Searching...";
+
+  const{data,error}=await supabaseClient.from("profiles")
+    .select("user_id,username,bio,avatar_url")
+    .ilike("username",username)
+    .limit(1);
+
+  if(error){
+    el("friendSearchResults").textContent=error.message;
+    return;
+  }
+
+  if(!data?.length){
+    el("friendSearchResults").textContent="No member found with that username.";
+    return;
+  }
+
+  const profile=data[0];
+
+  if(profile.user_id===currentUser.id){
+    el("friendSearchResults").textContent="That's your own username!";
+    return;
+  }
+
+  const card=document.createElement("div");
+  card.className="request-item";
+
+  const row=document.createElement("div");
+  row.className="friend-item";
+
+  const avatar=document.createElement("div");
+  avatar.className="avatar";
+  setAvatar(avatar,profile);
+
+  const info=document.createElement("div");
+  info.style.flex="1";
+  info.style.minWidth="0";
+
+  const name=document.createElement("div");
+  name.className="friend-name";
+  name.textContent=profile.username;
+
+  const bio=document.createElement("div");
+  bio.className="friend-status";
+  bio.textContent=profile.bio||"ClutchHub Member";
+
+  info.append(name,bio);
+  row.append(avatar,info);
+
+  const view=document.createElement("button");
+  view.className="secondary";
+  view.textContent="View Profile";
+  view.style.width="100%";
+  view.onclick=()=>{
+    closeModal("addFriendModal");
+    showProfile(profile.user_id);
+  };
+
+  const add=document.createElement("button");
+  add.className="primary";
+  add.textContent="Send Friend Request";
+  add.style.width="100%";
+  add.style.marginTop="8px";
+  add.onclick=()=>sendFriendRequest(profile);
+
+  card.append(row,view,add);
+  el("friendSearchResults").innerHTML="";
+  el("friendSearchResults").appendChild(card);
 }
+
 async function sendFriendRequest(profile){
- if(!currentUser||!profile)return;
- const{data:existing,error:existingError}=await supabaseClient.from("friend_requests").select("*").or("and(sender_id.eq."+currentUser.id+",receiver_id.eq."+profile.user_id+"),and(sender_id.eq."+profile.user_id+",receiver_id.eq."+currentUser.id+")").limit(1);
- if(existingError){alert(existingError.message);return}
- if(existing?.length){alert(existing[0].status==="accepted"?"You are already friends!":"A friend request already exists.");return}
- const{error}=await supabaseClient.from("friend_requests").insert({sender_id:currentUser.id,receiver_id:profile.user_id,status:"pending"});
- if(error){alert("Couldn't send request: "+error.message);return}
- alert("Friend request sent to "+profile.username+"!");closeModal("profileModal");closeModal("addFriendModal");await refreshFriends();
+  if(!currentUser||!profile)return;
+
+  const{data:existing,error:existingError}=await supabaseClient.from("friend_requests")
+    .select("*")
+    .or("and(sender_id.eq."+currentUser.id+",receiver_id.eq."+profile.user_id+"),and(sender_id.eq."+profile.user_id+",receiver_id.eq."+currentUser.id+")")
+    .limit(1);
+
+  if(existingError){
+    alert(existingError.message);
+    return;
+  }
+
+  if(existing?.length){
+    alert(existing[0].status==="accepted"?"You are already friends!":"A friend request already exists.");
+    return;
+  }
+
+  const{error}=await supabaseClient.from("friend_requests").insert({
+    sender_id:currentUser.id,
+    receiver_id:profile.user_id,
+    status:"pending"
+  });
+
+  if(error){
+    alert("Couldn't send request: "+error.message);
+    return;
+  }
+
+  alert("Friend request sent to "+profile.username+"!");
+  closeModal("profileModal");
+  closeModal("addFriendModal");
+  await refreshFriends();
 }
+
 async function refreshFriends(){
- if(!currentUser)return;
- const{data:friendships,error}=await supabaseClient.from("friend_requests").select("*").eq("status","accepted").or("sender_id.eq."+currentUser.id+",receiver_id.eq."+currentUser.id);
- if(error){console.error("Friends:",error.message);return}
- currentFriends=[];
- const ids=(friendships||[]).map(f=>f.sender_id===currentUser.id?f.receiver_id:f.sender_id);
- if(ids.length){
-  const{data,error:profileError}=await supabaseClient.from("profiles").select("*").in("user_id",ids);
-  if(profileError)console.error(profileError);
-  else currentFriends=data||[];
- }
- renderFriends();await refreshRequests();
+  if(!currentUser)return;
+
+  const{data:friendships,error}=await supabaseClient.from("friend_requests")
+    .select("*")
+    .eq("status","accepted")
+    .or("sender_id.eq."+currentUser.id+",receiver_id.eq."+currentUser.id);
+
+  if(error){
+    console.error("Friends:",error.message);
+    return;
+  }
+
+  currentFriends=[];
+
+  const ids=(friendships||[]).map(f=>f.sender_id===currentUser.id?f.receiver_id:f.sender_id);
+
+  if(ids.length){
+    const{data,error:profileError}=await supabaseClient.from("profiles")
+      .select("*").in("user_id",ids);
+
+    if(profileError)console.error(profileError);
+    else currentFriends=data||[];
+  }
+
+  renderFriends();
+  await refreshRequests();
 }
+
 function renderFriends(){
- const list=el("friendsList");list.innerHTML="";
- el("mainFriendCount").textContent=currentFriends.length;
- el("sidebarFriendCount").textContent=currentFriends.length+(currentFriends.length===1?" friend":" friends");
- if(!currentFriends.length){list.innerHTML='<div class="empty-friends">No friends yet.<br>Add someone to get started!</div>';return}
- currentFriends.forEach(friend=>{
-  const item=document.createElement("div");item.className="friend-item";item.onclick=()=>showProfile(friend.user_id);
-  const avatar=document.createElement("div");avatar.className="avatar";setAvatar(avatar,friend);
-  const info=document.createElement("div");info.style.minWidth="0";
-  const name=document.createElement("div");name.className="friend-name";name.textContent=friend.username;
-  const status=document.createElement("div");status.className="friend-status";status.textContent="ClutchHub Member";
-  info.append(name,status);item.append(avatar,info);list.appendChild(item);
- });
+  const list=el("friendsList");
+  list.innerHTML="";
+
+  el("mainFriendCount").textContent=currentFriends.length;
+  el("sidebarFriendCount").textContent=currentFriends.length+(currentFriends.length===1?" friend":" friends");
+
+  if(!currentFriends.length){
+    list.innerHTML='<div class="empty-friends">No friends yet.<br>Add someone to get started!</div>';
+    return;
+  }
+
+  currentFriends.forEach(friend=>{
+    const item=document.createElement("div");
+    item.className="friend-item";
+    item.onclick=()=>showProfile(friend.user_id);
+
+    const avatar=document.createElement("div");
+    avatar.className="avatar";
+    setAvatar(avatar,friend);
+
+    const info=document.createElement("div");
+    info.style.minWidth="0";
+
+    const name=document.createElement("div");
+    name.className="friend-name";
+    name.textContent=friend.username;
+
+    const status=document.createElement("div");
+    status.className="friend-status";
+    status.textContent="ClutchHub Member";
+
+    info.append(name,status);
+    item.append(avatar,info);
+    list.appendChild(item);
+  });
 }
+
 async function refreshRequests(){
- const{data,error}=await supabaseClient.from("friend_requests").select("*").eq("receiver_id",currentUser.id).eq("status","pending");
- if(error){console.error("Requests:",error.message);return}
- currentRequests=data||[];
- const section=el("requestsSection"),list=el("requestsList");list.innerHTML="";section.hidden=currentRequests.length===0;
- if(!currentRequests.length)return;
- const ids=currentRequests.map(r=>r.sender_id);
- const{data:profiles,error:profileError}=await supabaseClient.from("profiles").select("*").in("user_id",ids);
- if(profileError)return;
- currentRequests.forEach(request=>{
-  const profile=profiles.find(p=>p.user_id===request.sender_id);if(!profile)return;
-  const card=document.createElement("div");card.className="request-item";
-  const row=document.createElement("div");row.className="friend-item";row.onclick=()=>showProfile(profile.user_id);
-  const avatar=document.createElement("div");avatar.className="avatar";setAvatar(avatar,profile);
-  const name=document.createElement("div");name.className="friend-name";name.textContent=profile.username;
-  row.append(avatar,name);
-  const actions=document.createElement("div");actions.className="request-actions";
-  const accept=document.createElement("button");accept.className="primary";accept.textContent="Accept";accept.onclick=()=>acceptRequest(request.id);
-  const decline=document.createElement("button");decline.className="secondary";decline.textContent="Decline";decline.onclick=()=>declineRequest(request.id);
-  actions.append(accept,decline);card.append(row,actions);list.appendChild(card);
- });
+  const{data,error}=await supabaseClient.from("friend_requests")
+    .select("*")
+    .eq("receiver_id",currentUser.id)
+    .eq("status","pending");
+
+  if(error){
+    console.error("Requests:",error.message);
+    return;
+  }
+
+  currentRequests=data||[];
+
+  const section=el("requestsSection");
+  const list=el("requestsList");
+
+  list.innerHTML="";
+  section.hidden=currentRequests.length===0;
+
+  if(!currentRequests.length)return;
+
+  const ids=currentRequests.map(r=>r.sender_id);
+
+  const{data:profiles,error:profileError}=await supabaseClient.from("profiles")
+    .select("*").in("user_id",ids);
+
+  if(profileError)return;
+
+  currentRequests.forEach(request=>{
+    const profile=profiles.find(p=>p.user_id===request.sender_id);
+    if(!profile)return;
+
+    const card=document.createElement("div");
+    card.className="request-item";
+
+    const row=document.createElement("div");
+    row.className="friend-item";
+    row.onclick=()=>showProfile(profile.user_id);
+
+    const avatar=document.createElement("div");
+    avatar.className="avatar";
+    setAvatar(avatar,profile);
+
+    const name=document.createElement("div");
+    name.className="friend-name";
+    name.textContent=profile.username;
+
+    row.append(avatar,name);
+
+    const actions=document.createElement("div");
+    actions.className="request-actions";
+
+    const accept=document.createElement("button");
+    accept.className="primary";
+    accept.textContent="Accept";
+    accept.onclick=()=>acceptRequest(request.id);
+
+    const decline=document.createElement("button");
+    decline.className="secondary";
+    decline.textContent="Decline";
+    decline.onclick=()=>declineRequest(request.id);
+
+    actions.append(accept,decline);
+    card.append(row,actions);
+    list.appendChild(card);
+  });
 }
+
 async function acceptRequest(id){
- const{error}=await supabaseClient.from("friend_requests").update({status:"accepted"}).eq("id",id).eq("receiver_id",currentUser.id);
- if(error){alert("Couldn't accept request: "+error.message);return}await refreshFriends();
+  const{error}=await supabaseClient.from("friend_requests")
+    .update({status:"accepted"})
+    .eq("id",id)
+    .eq("receiver_id",currentUser.id);
+
+  if(error){
+    alert("Couldn't accept request: "+error.message);
+    return;
+  }
+
+  await refreshFriends();
 }
+
 async function declineRequest(id){
- const{error}=await supabaseClient.from("friend_requests").delete().eq("id",id).eq("receiver_id",currentUser.id);
- if(error){alert("Couldn't decline request: "+error.message);return}await refreshFriends();
+  const{error}=await supabaseClient.from("friend_requests")
+    .delete()
+    .eq("id",id)
+    .eq("receiver_id",currentUser.id);
+
+  if(error){
+    alert("Couldn't decline request: "+error.message);
+    return;
+  }
+
+  await refreshFriends();
 }
 
 /* LOGIN / LOGOUT */
+
 async function startDashboard(user){
- currentUser=user;
- try{
-  myProfile=await ensureProfile(user);
-  document.body.classList.add("logged-in");
-  el("designButton").hidden=user.id!==ADMIN_USER_ID;
-  updateMyProfileUI();closeModal("authModal");await refreshFriends();
- }catch(error){alert("Couldn't load your ClutchHub profile: "+error.message);console.error(error)}
+  currentUser=user;
+
+  try{
+    myProfile=await ensureProfile(user);
+    document.body.classList.add("logged-in");
+    el("designButton").hidden=user.id!==ADMIN_USER_ID;
+    updateMyProfileUI();
+    closeModal("authModal");
+    await refreshFriends();
+  }catch(error){
+    alert("Couldn't load your ClutchHub profile: "+error.message);
+    console.error(error);
+  }
 }
+
 el("logoutButton").addEventListener("click",async()=>{
- const button=el("logoutButton");button.disabled=true;button.textContent="Logging out...";
- const{error}=await supabaseClient.auth.signOut();
- button.disabled=false;button.textContent="Log Out";
- if(error){alert(error.message);return}
- currentUser=null;myProfile=null;currentFriends=[];currentRequests=[];document.body.classList.remove("logged-in");
+  const button=el("logoutButton");
+  button.disabled=true;
+  button.textContent="Logging out...";
+
+  const{error}=await supabaseClient.auth.signOut();
+
+  button.disabled=false;
+  button.textContent="Log Out";
+
+  if(error){
+    alert(error.message);
+    return;
+  }
+
+  currentUser=null;
+  myProfile=null;
+  currentFriends=[];
+  currentRequests=[];
+  document.body.classList.remove("logged-in");
 });
+
 supabaseClient.auth.onAuthStateChange((event,session)=>{
- if(event==="SIGNED_OUT"){
-  currentUser=null;myProfile=null;currentFriends=[];currentRequests=[];document.body.classList.remove("logged-in");
- }
+  if(event==="SIGNED_OUT"){
+    currentUser=null;
+    myProfile=null;
+    currentFriends=[];
+    currentRequests=[];
+    document.body.classList.remove("logged-in");
+  }
 });
+
 (async function initialize(){
- await loadSettings();
- await loadSiteContent();
- const{data,error}=await supabaseClient.auth.getSession();
- if(!error&&data.session?.user)await startDashboard(data.session.user);
+  await loadSettings();
+  await loadSiteContent();
+
+  const{data,error}=await supabaseClient.auth.getSession();
+
+  if(!error&&data.session?.user){
+    await startDashboard(data.session.user);
+  }
 })();
 </script>
 </body>
