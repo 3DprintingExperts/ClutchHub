@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -108,7 +107,6 @@ body.logged-in #dashboard{display:block}
 .bio-box h4{margin-bottom:8px;font-size:12px;color:var(--muted)}
 .design-color{width:100%;height:45px;border:1px solid var(--border);background:#090f18;border-radius:8px;margin-bottom:14px;padding:4px}
 .design-select{width:100%;padding:13px;margin-bottom:14px;border-radius:8px;background:#090f18;color:white;border:1px solid var(--border)}
-/* VISUAL STUDIO */
 #studioModal .modal-box{max-width:1100px;width:100%;padding:25px}
 .studio-layout{display:grid;grid-template-columns:245px minmax(0,1fr);gap:18px;margin-top:18px}
 .studio-tools,.studio-workspace{background:#0b111b;border:1px solid var(--border);border-radius:12px;padding:15px;min-width:0}
@@ -225,7 +223,6 @@ body.logged-in #dashboard{display:block}
 </div>
 </div>
 
-<!-- AUTH -->
 <div class="modal" id="authModal"><div class="modal-box">
 <button class="close" onclick="closeModal('authModal')">×</button>
 <h2 id="authTitle">Join ClutchHub</h2><p class="description" id="authDescription">Create your gaming identity.</p>
@@ -239,7 +236,6 @@ body.logged-in #dashboard{display:block}
 <div class="switch"><span id="authSwitchText">Already have an account?</span><a id="authSwitchLink" onclick="openAuth('login')">Login</a></div>
 </div></div>
 
-<!-- PROFILE VIEW -->
 <div class="modal" id="profileModal"><div class="modal-box" style="max-width:530px">
 <button class="close" onclick="closeModal('profileModal')">×</button>
 <div class="profile-cover"></div><div class="profile-view-content">
@@ -248,7 +244,6 @@ body.logged-in #dashboard{display:block}
 <div class="bio-box"><h4>ABOUT ME</h4><p id="viewBio">No bio added yet.</p></div>
 </div></div></div>
 
-<!-- EDIT PROFILE -->
 <div class="modal" id="editProfileModal"><div class="modal-box">
 <button class="close" onclick="closeModal('editProfileModal')">×</button>
 <h2>Edit Your Profile</h2><p class="description">Make your ClutchHub profile yours.</p>
@@ -261,7 +256,6 @@ body.logged-in #dashboard{display:block}
 <button class="primary full" id="saveProfileButton">Save Profile</button><p id="profileMessage"></p>
 </div></div>
 
-<!-- ADD FRIEND -->
 <div class="modal" id="addFriendModal"><div class="modal-box">
 <button class="close" onclick="closeModal('addFriendModal')">×</button>
 <h2>Add a Friend</h2><p class="description">Enter someone's exact ClutchHub username.</p>
@@ -270,7 +264,6 @@ body.logged-in #dashboard{display:block}
 <div id="friendSearchResults" style="margin-top:18px"></div>
 </div></div>
 
-<!-- EXISTING COLOR SETTINGS -->
 <div class="modal" id="designModal"><div class="modal-box">
 <button class="close" onclick="closeModal('designModal')">×</button>
 <h2>Website Colors</h2><p class="description">Change the website colors and font.</p>
@@ -285,7 +278,6 @@ body.logged-in #dashboard{display:block}
 <button class="primary full" id="saveDesignButton">Publish Colors</button><p id="designMessage"></p>
 </div></div>
 
-<!-- VISUAL DESIGN STUDIO -->
 <div class="modal" id="studioModal"><div class="modal-box">
 <button class="close" onclick="closeModal('studioModal')">×</button>
 <h2>🎨 ClutchHub Design Studio</h2>
@@ -371,17 +363,19 @@ async function loadSettings(){
  if(!error&&data)currentSiteSettings={...DEFAULT_SETTINGS,...data};
  applySettings(currentSiteSettings);
 }
-el("designButton").addEventListener("click",()=>{
+
+/* Studio button opens the Studio directly */
+el("designButton").onclick=()=>{
  if(currentUser?.id!==ADMIN_USER_ID)return;
- el("designAccent").value=currentSiteSettings.accent_color;
- el("designBackground").value=currentSiteSettings.background_color;
- el("designFont").value=currentSiteSettings.font_family;
- el("designMessage").textContent="";
- openModal("designModal");
-});
+ openStudio();
+};
+
 ["designAccent","designBackground","designFont"].forEach(id=>el(id).addEventListener("input",()=>applySettings({
- accent_color:el("designAccent").value,background_color:el("designBackground").value,font_family:el("designFont").value
+ accent_color:el("designAccent").value,
+ background_color:el("designBackground").value,
+ font_family:el("designFont").value
 })));
+
 el("saveDesignButton").addEventListener("click",async()=>{
  if(currentUser?.id!==ADMIN_USER_ID)return;
  const button=el("saveDesignButton");button.disabled=true;button.textContent="Publishing...";
@@ -394,7 +388,7 @@ el("saveDesignButton").addEventListener("click",async()=>{
 
 /* VISUAL DESIGN STUDIO */
 function newBlock(type){
- return{id:crypto.randomUUID(),type,content:type==="heading"?"Your new heading":type==="text"?"Write something here...":type==="section"?"Your custom section": "",size:type==="heading"?32:18,align:"left",color:"#ffffff",background:"#111925",width:"100%",imageUrl:""};
+ return{id:crypto.randomUUID(),type,content:type==="heading"?"Your new heading":type==="text"?"Write something here...":type==="section"?"Your custom section":"",size:type==="heading"?32:18,align:"left",color:"#ffffff",background:"#111925",width:"100%",imageUrl:""};
 }
 function addBlock(type){
  const block=newBlock(type);siteBlocks.push(block);selectedBlockId=block.id;renderStudio();selectBlock(block.id);
@@ -403,7 +397,7 @@ function getSelectedBlock(){return siteBlocks.find(b=>b.id===selectedBlockId)}
 function safeImageUrl(url){
  try{const parsed=new URL(url);return parsed.protocol==="https:"?url:""}catch{return""}
 }
-function blockMarkup(block,editor=false){
+function blockMarkup(block){
  const width=["100%","80%","60%","40%"].includes(block.width)?block.width:"100%";
  const size=Math.min(64,Math.max(10,Number(block.size)||18));
  const align=["left","center","right"].includes(block.align)?block.align:"left";
@@ -424,8 +418,7 @@ function blockMarkup(block,editor=false){
  return `<div class="public-block ${block.type==="section"?"section-block":""}" style="${style}">${content}</div>`;
 }
 function renderStudio(){
- const canvas=el("studioCanvas");
- canvas.innerHTML="";
+ const canvas=el("studioCanvas");canvas.innerHTML="";
  if(!siteBlocks.length){
   canvas.innerHTML='<div class="studio-empty">Your custom website content will appear here.<br>Use the buttons to add your first block!</div>';
  }else{
@@ -465,7 +458,7 @@ function selectBlock(id){
  el("blockColor").value=b.color||"#ffffff";
  el("blockBackground").value=b.background||"#111925";
  el("blockWidth").value=b.width||"100%";
- el("blockEditor").hidden=studioPreview?true:false;
+ el("blockEditor").hidden=studioPreview;
  el("noSelection").hidden=true;
  renderStudio();
 }
@@ -487,6 +480,7 @@ el("addHeading").onclick=()=>addBlock("heading");
 el("addText").onclick=()=>addBlock("text");
 el("addSection").onclick=()=>addBlock("section");
 el("addImage").onclick=()=>el("studioImageFile").click();
+
 el("studioImageFile").addEventListener("change",async()=>{
  const file=el("studioImageFile").files[0];if(!file)return;
  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){showStatus("studioMessage","Choose a JPG, PNG, or WEBP image.");return}
@@ -502,9 +496,13 @@ el("studioImageFile").addEventListener("change",async()=>{
   const{data}=supabaseClient.storage.from("site-assets").getPublicUrl(path);
   block.imageUrl=data.publicUrl;renderStudio();selectBlock(block.id);
   showStatus("studioMessage","Image added! Publish your website to make it public.",true);
- }catch(error){siteBlocks=siteBlocks.filter(b=>b.id!==block.id);selectedBlockId=null;renderStudio();showStatus("studioMessage",error.message)}
- finally{button.disabled=false;el("studioImageFile").value=""}
+ }catch(error){
+  siteBlocks=siteBlocks.filter(b=>b.id!==block.id);selectedBlockId=null;renderStudio();showStatus("studioMessage",error.message);
+ }finally{
+  button.disabled=false;el("studioImageFile").value="";
+ }
 });
+
 el("deleteBlock").onclick=()=>{
  if(!selectedBlockId)return;
  siteBlocks=siteBlocks.filter(b=>b.id!==selectedBlockId);selectedBlockId=null;renderStudio();
@@ -516,9 +514,7 @@ function moveSelected(direction){
  if(index<0||next<0||next>=siteBlocks.length)return;
  [siteBlocks[index],siteBlocks[next]]=[siteBlocks[next],siteBlocks[index]];renderStudio();
 }
-el("studioPreviewButton").onclick=()=>{
- studioPreview=!studioPreview;renderStudio();
-};
+el("studioPreviewButton").onclick=()=>{studioPreview=!studioPreview;renderStudio()};
 el("openColorsButton").onclick=()=>{
  closeModal("studioModal");
  el("designAccent").value=currentSiteSettings.accent_color;
@@ -545,13 +541,11 @@ el("publishStudioButton").onclick=async()=>{
  }catch(error){showStatus("studioMessage","Publish failed: "+error.message)}
  finally{button.disabled=false;button.textContent="🚀 Publish Website"}
 };
-el("designButton").addEventListener("dblclick",()=>{});
 function openStudio(){
  if(currentUser?.id!==ADMIN_USER_ID)return;
  studioPreview=false;selectedBlockId=null;renderStudio();el("studioMessage").textContent="";
  openModal("studioModal");
 }
-el("designButton").onclick=openStudio;
 
 async function loadSiteContent(){
  const{data,error}=await supabaseClient.from("site_content").select("content").eq("id",1).maybeSingle();
@@ -577,7 +571,8 @@ function openAuth(mode){
  currentMode=mode;const signup=mode==="signup";
  el("authTitle").textContent=signup?"Join ClutchHub":"Welcome Back";
  el("authDescription").textContent=signup?"Create your gaming identity.":"Log in to your ClutchHub account.";
- el("authUsername").style.display=signup?"block":"none";el("authUsername").required=signup;
+ el("authUsername").style.display=signup?"block":"none";
+ el("authUsername").required=signup;
  el("authPassword").autocomplete=signup?"new-password":"current-password";
  el("authSubmit").textContent=signup?"Create Account":"Login";
  el("authSwitchText").textContent=signup?"Already have an account? ":"New to ClutchHub? ";
@@ -650,14 +645,20 @@ el("avatarFile").addEventListener("change",()=>{
 });
 function openEditProfile(){
  if(!myProfile)return;
- el("editBio").value=myProfile.bio||"";el("bioCounter").textContent=(myProfile.bio||"").length+"/160";
- el("avatarFile").value="";el("profileMessage").textContent="";setAvatar(el("editAvatar"),myProfile);openModal("editProfileModal");
+ el("editBio").value=myProfile.bio||"";
+ el("bioCounter").textContent=(myProfile.bio||"").length+"/160";
+ el("avatarFile").value="";el("profileMessage").textContent="";
+ setAvatar(el("editAvatar"),myProfile);openModal("editProfileModal");
 }
 function updateMyProfileUI(){
  if(!myProfile)return;
  const username=myProfile.username||"Gamer",bio=myProfile.bio||"You haven't added a bio yet.";
- el("topUsername").textContent=username;el("welcomeUsername").textContent=username;el("mainUsername").textContent=username;el("mainBio").textContent=bio;
- setAvatar(el("topAvatar"),myProfile);setAvatar(el("mainAvatar"),myProfile);
+ el("topUsername").textContent=username;
+ el("welcomeUsername").textContent=username;
+ el("mainUsername").textContent=username;
+ el("mainBio").textContent=bio;
+ setAvatar(el("topAvatar"),myProfile);
+ setAvatar(el("mainAvatar"),myProfile);
 }
 async function openMyProfile(){if(myProfile)await showProfile(myProfile.user_id)}
 async function showProfile(userId){
@@ -665,17 +666,24 @@ async function showProfile(userId){
   const{data,error}=await supabaseClient.from("profiles").select("*").eq("user_id",userId).single();
   if(error)throw error;
   const profile=data,isMe=profile.user_id===currentUser.id;
-  el("viewUsername").textContent=profile.username;el("viewBio").textContent=profile.bio||"This member hasn't added a bio yet.";
-  el("viewMemberSince").textContent="ClutchHub Member";setAvatar(el("viewAvatar"),profile);
+  el("viewUsername").textContent=profile.username;
+  el("viewBio").textContent=profile.bio||"This member hasn't added a bio yet.";
+  el("viewMemberSince").textContent="ClutchHub Member";
+  setAvatar(el("viewAvatar"),profile);
   el("viewFriendCount").textContent=isMe?currentFriends.length:await getFriendCount(profile.user_id);
   const actions=el("profileActions");actions.innerHTML="";
   if(isMe){
    const button=document.createElement("button");button.className="primary";button.textContent="Edit Profile";
-   button.onclick=()=>{closeModal("profileModal");openEditProfile()};actions.appendChild(button);
+   button.onclick=()=>{closeModal("profileModal");openEditProfile()};
+   actions.appendChild(button);
   }else{
    const already=currentFriends.some(f=>f.user_id===profile.user_id);
-   const button=document.createElement("button");button.className=already?"secondary":"primary";button.textContent=already?"Already Friends":"Add Friend";button.disabled=already;
-   button.onclick=()=>sendFriendRequest(profile);actions.appendChild(button);
+   const button=document.createElement("button");
+   button.className=already?"secondary":"primary";
+   button.textContent=already?"Already Friends":"Add Friend";
+   button.disabled=already;
+   button.onclick=()=>sendFriendRequest(profile);
+   actions.appendChild(button);
   }
   openModal("profileModal");
  }catch(error){alert("Couldn't load profile: "+error.message)}
@@ -686,16 +694,24 @@ async function getFriendCount(userId){
 }
 
 /* FRIENDS */
-function openAddFriend(){el("friendSearchInput").value="";el("friendSearchResults").innerHTML="";openModal("addFriendModal")}
+function openAddFriend(){
+ el("friendSearchInput").value="";
+ el("friendSearchResults").innerHTML="";
+ openModal("addFriendModal");
+}
 el("friendSearchButton").addEventListener("click",searchMembers);
-el("friendSearchInput").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();searchMembers()}});
+el("friendSearchInput").addEventListener("keydown",event=>{
+ if(event.key==="Enter"){event.preventDefault();searchMembers()}
+});
 async function searchMembers(){
- const username=el("friendSearchInput").value.trim();if(!username){el("friendSearchResults").textContent="Enter a username first.";return}
+ const username=el("friendSearchInput").value.trim();
+ if(!username){el("friendSearchResults").textContent="Enter a username first.";return}
  el("friendSearchResults").textContent="Searching...";
  const{data,error}=await supabaseClient.from("profiles").select("user_id,username,bio,avatar_url").ilike("username",username).limit(1);
  if(error){el("friendSearchResults").textContent=error.message;return}
  if(!data?.length){el("friendSearchResults").textContent="No member found with that username.";return}
- const profile=data[0];if(profile.user_id===currentUser.id){el("friendSearchResults").textContent="That's your own username!";return}
+ const profile=data[0];
+ if(profile.user_id===currentUser.id){el("friendSearchResults").textContent="That's your own username!";return}
  const card=document.createElement("div");card.className="request-item";
  const row=document.createElement("div");row.className="friend-item";
  const avatar=document.createElement("div");avatar.className="avatar";setAvatar(avatar,profile);
@@ -714,7 +730,9 @@ async function sendFriendRequest(profile){
  if(existing?.length){alert(existing[0].status==="accepted"?"You are already friends!":"A friend request already exists.");return}
  const{error}=await supabaseClient.from("friend_requests").insert({sender_id:currentUser.id,receiver_id:profile.user_id,status:"pending"});
  if(error){alert("Couldn't send request: "+error.message);return}
- alert("Friend request sent to "+profile.username+"!");closeModal("profileModal");closeModal("addFriendModal");await refreshFriends();
+ alert("Friend request sent to "+profile.username+"!");
+ closeModal("profileModal");closeModal("addFriendModal");
+ await refreshFriends();
 }
 async function refreshFriends(){
  if(!currentUser)return;
@@ -724,15 +742,20 @@ async function refreshFriends(){
  const ids=(friendships||[]).map(f=>f.sender_id===currentUser.id?f.receiver_id:f.sender_id);
  if(ids.length){
   const{data,error:profileError}=await supabaseClient.from("profiles").select("*").in("user_id",ids);
-  if(profileError)console.error(profileError);else currentFriends=profiles||[];
+  if(profileError)console.error(profileError);
+  else currentFriends=data||[];
  }
- renderFriends();await refreshRequests();
+ renderFriends();
+ await refreshRequests();
 }
 function renderFriends(){
  const list=el("friendsList");list.innerHTML="";
  el("mainFriendCount").textContent=currentFriends.length;
  el("sidebarFriendCount").textContent=currentFriends.length+(currentFriends.length===1?" friend":" friends");
- if(!currentFriends.length){list.innerHTML='<div class="empty-friends">No friends yet.<br>Add someone to get started!</div>';return}
+ if(!currentFriends.length){
+  list.innerHTML='<div class="empty-friends">No friends yet.<br>Add someone to get started!</div>';
+  return;
+ }
  currentFriends.forEach(friend=>{
   const item=document.createElement("div");item.className="friend-item";item.onclick=()=>showProfile(friend.user_id);
   const avatar=document.createElement("div");avatar.className="avatar";setAvatar(avatar,friend);
@@ -745,7 +768,9 @@ function renderFriends(){
 async function refreshRequests(){
  const{data,error}=await supabaseClient.from("friend_requests").select("*").eq("receiver_id",currentUser.id).eq("status","pending");
  if(error){console.error("Requests:",error.message);return}
- currentRequests=data||[];const section=el("requestsSection"),list=el("requestsList");list.innerHTML="";section.hidden=currentRequests.length===0;
+ currentRequests=data||[];
+ const section=el("requestsSection"),list=el("requestsList");
+ list.innerHTML="";section.hidden=currentRequests.length===0;
  if(!currentRequests.length)return;
  const ids=currentRequests.map(r=>r.sender_id);
  const{data:profiles,error:profileError}=await supabaseClient.from("profiles").select("*").in("user_id",ids);
@@ -765,30 +790,43 @@ async function refreshRequests(){
 }
 async function acceptRequest(id){
  const{error}=await supabaseClient.from("friend_requests").update({status:"accepted"}).eq("id",id).eq("receiver_id",currentUser.id);
- if(error){alert("Couldn't accept request: "+error.message);return}await refreshFriends();
+ if(error){alert("Couldn't accept request: "+error.message);return}
+ await refreshFriends();
 }
 async function declineRequest(id){
  const{error}=await supabaseClient.from("friend_requests").delete().eq("id",id).eq("receiver_id",currentUser.id);
- if(error){alert("Couldn't decline request: "+error.message);return}await refreshFriends();
+ if(error){alert("Couldn't decline request: "+error.message);return}
+ await refreshFriends();
 }
 
 /* LOGIN / LOGOUT */
 async function startDashboard(user){
  currentUser=user;
  try{
-  myProfile=await ensureProfile(user);document.body.classList.add("logged-in");
+  myProfile=await ensureProfile(user);
+  document.body.classList.add("logged-in");
   el("designButton").hidden=user.id!==ADMIN_USER_ID;
-  updateMyProfileUI();closeModal("authModal");await refreshFriends();
- }catch(error){alert("Couldn't load your ClutchHub profile: "+error.message);console.error(error)}
+  updateMyProfileUI();
+  closeModal("authModal");
+  await refreshFriends();
+ }catch(error){
+  alert("Couldn't load your ClutchHub profile: "+error.message);
+  console.error(error);
+ }
 }
 el("logoutButton").addEventListener("click",async()=>{
  const button=el("logoutButton");button.disabled=true;button.textContent="Logging out...";
- const{error}=await supabaseClient.auth.signOut();button.disabled=false;button.textContent="Log Out";
+ const{error}=await supabaseClient.auth.signOut();
+ button.disabled=false;button.textContent="Log Out";
  if(error){alert(error.message);return}
- currentUser=null;myProfile=null;currentFriends=[];currentRequests=[];document.body.classList.remove("logged-in");
+ currentUser=null;myProfile=null;currentFriends=[];currentRequests=[];
+ document.body.classList.remove("logged-in");
 });
 supabaseClient.auth.onAuthStateChange((event,session)=>{
- if(event==="SIGNED_OUT"){currentUser=null;myProfile=null;currentFriends=[];currentRequests=[];document.body.classList.remove("logged-in")}
+ if(event==="SIGNED_OUT"){
+  currentUser=null;myProfile=null;currentFriends=[];currentRequests=[];
+  document.body.classList.remove("logged-in");
+ }
 });
 (async function initialize(){
  await loadSettings();
