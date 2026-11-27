@@ -8,6 +8,13 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
+:root {
+  --accent: #35d99b;
+  --page-bg: #080b12;
+  --site-font: Arial, sans-serif;
+}
+[hidden] { display: none !important; }
+
 * {
   margin: 0;
   padding: 0;
@@ -15,8 +22,8 @@
 }
 
 body {
-  font-family: Arial, sans-serif;
-  background: #080b12;
+  font-family: var(--site-font);
+  background: var(--page-bg);
   color: white;
   min-height: 100vh;
   overflow-x: hidden;
@@ -50,7 +57,7 @@ header {
 }
 
 .logo span {
-  color: #36e0a0;
+  color: var(--accent);
 }
 
 nav {
@@ -81,7 +88,7 @@ button:hover {
 }
 
 .primary {
-  background: #35d99b;
+  background: var(--accent);
   color: #06130e;
   padding: 14px 23px;
   border-radius: 9px;
@@ -114,7 +121,7 @@ button:hover {
   padding: 9px 16px;
   border: 1px solid #35d99b55;
   background: #35d99b12;
-  color: #48e9ac;
+  color: var(--accent);
   border-radius: 30px;
   font-size: 12px;
   letter-spacing: 2px;
@@ -129,7 +136,7 @@ h1 {
 }
 
 h1 span {
-  color: #35d99b;
+  color: var(--accent);
 }
 
 .hero p {
@@ -284,7 +291,7 @@ footer {
 }
 
 .modal-box input:focus {
-  border-color: #35d99b;
+  border-color: var(--accent);
 }
 
 .modal-box .primary {
@@ -301,13 +308,13 @@ footer {
 }
 
 .switch a {
-  color: #35d99b;
+  color: var(--accent);
   cursor: pointer;
   font-weight: bold;
 }
 
 #message {
-  color: #48e9ac;
+  color: var(--accent);
   font-size: 13px;
   margin-top: 15px;
   line-height: 1.6;
@@ -543,7 +550,11 @@ body.logged-in #dashboard {
 <section id="dashboard">
   <div class="dashboard-top">
     <div class="logo">Clutch<span>Hub</span></div>
-    <button class="secondary" id="logoutButton" type="button">Log Out</button>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;">
+      <button class="secondary" id="designButton" type="button" hidden>⚙️ Customize Website</button>
+      <button class="secondary" id="logoutButton" type="button">Log Out</button>
+    </div>
   </div>
 
   <div class="dashboard-welcome">
@@ -576,6 +587,38 @@ body.logged-in #dashboard {
     You're signed in. Your account is saved with Supabase, so you can log back in from this website later.
   </div>
 </section>
+
+<!-- ADMIN DESIGN EDITOR -->
+
+<div class="modal" id="designModal" aria-hidden="true">
+  <div class="modal-box">
+    <button class="close" id="closeDesignButton" type="button">×</button>
+
+    <h2>Customize ClutchHub</h2>
+    <p class="description">Changes preview live. Save to publish your design to everyone.</p>
+
+    <label for="designAccent" style="display:block;margin:14px 0 8px;color:#aeb9c8;font-size:14px;">Accent color</label>
+    <input id="designAccent" type="color" value="#35d99b" style="width:100%;height:48px;margin-bottom:10px;background:#0a101a;border:1px solid #303e50;border-radius:9px;padding:5px;">
+
+    <label for="designBackground" style="display:block;margin:14px 0 8px;color:#aeb9c8;font-size:14px;">Page background</label>
+    <input id="designBackground" type="color" value="#080b12" style="width:100%;height:48px;margin-bottom:10px;background:#0a101a;border:1px solid #303e50;border-radius:9px;padding:5px;">
+
+    <label for="designFont" style="display:block;margin:14px 0 8px;color:#aeb9c8;font-size:14px;">Website font</label>
+    <select id="designFont" style="width:100%;padding:14px;margin-bottom:14px;border-radius:9px;border:1px solid #303e50;background:#0a101a;color:white;font-size:14px;">
+      <option value="Arial, sans-serif">Arial</option>
+      <option value="Trebuchet MS, sans-serif">Trebuchet MS</option>
+      <option value="Verdana, sans-serif">Verdana</option>
+      <option value="system-ui, sans-serif">System</option>
+    </select>
+
+    <div style="display:flex;gap:10px;margin-top:10px;">
+      <button class="secondary" id="cancelDesignButton" type="button" style="flex:1;">Cancel</button>
+      <button class="primary" id="saveDesignButton" type="button" style="flex:1;">Publish Design</button>
+    </div>
+
+    <p id="designMessage" role="status" style="color:#aeb9c8;font-size:13px;margin-top:14px;line-height:1.5;text-align:center;"></p>
+  </div>
+</div>
 
 <!-- AUTHENTICATION -->
 
@@ -650,6 +693,151 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_KEY
 );
 
+// ADMIN ACCOUNT
+
+const ADMIN_USER_ID = "413e1109-2233-40ac-abef-d6014a9c66d5";
+
+const DEFAULT_SITE_SETTINGS = {
+  accent_color: "#35d99b",
+  background_color: "#080b12",
+  font_family: "Arial, sans-serif"
+};
+
+let currentSiteSettings = { ...DEFAULT_SITE_SETTINGS };
+
+function applySiteSettings(settings) {
+  const safeFonts = [
+    "Arial, sans-serif",
+    "Trebuchet MS, sans-serif",
+    "Verdana, sans-serif",
+    "system-ui, sans-serif"
+  ];
+
+  const accent = /^#[0-9a-fA-F]{6}$/.test(settings.accent_color || "")
+    ? settings.accent_color
+    : DEFAULT_SITE_SETTINGS.accent_color;
+
+  const background = /^#[0-9a-fA-F]{6}$/.test(settings.background_color || "")
+    ? settings.background_color
+    : DEFAULT_SITE_SETTINGS.background_color;
+
+  const font = safeFonts.includes(settings.font_family)
+    ? settings.font_family
+    : DEFAULT_SITE_SETTINGS.font_family;
+
+  document.documentElement.style.setProperty("--accent", accent);
+  document.documentElement.style.setProperty("--page-bg", background);
+  document.documentElement.style.setProperty("--site-font", font);
+}
+
+async function loadSiteSettings() {
+  const { data, error } = await supabaseClient
+    .from("site_settings")
+    .select("accent_color, background_color, font_family")
+    .eq("id", 1)
+    .maybeSingle();
+
+  if (!error && data) {
+    currentSiteSettings = { ...DEFAULT_SITE_SETTINGS, ...data };
+  }
+
+  applySiteSettings(currentSiteSettings);
+}
+
+function readDesignForm() {
+  return {
+    accent_color: document.getElementById("designAccent").value,
+    background_color: document.getElementById("designBackground").value,
+    font_family: document.getElementById("designFont").value
+  };
+}
+
+function openDesignPanel() {
+  if (!window.currentClutchHubUser ||
+      window.currentClutchHubUser.id !== ADMIN_USER_ID) return;
+
+  document.getElementById("designAccent").value = currentSiteSettings.accent_color;
+  document.getElementById("designBackground").value = currentSiteSettings.background_color;
+  document.getElementById("designFont").value = currentSiteSettings.font_family;
+  document.getElementById("designMessage").textContent = "";
+
+  document.getElementById("designModal").classList.add("show");
+  document.getElementById("designModal").setAttribute("aria-hidden", "false");
+}
+
+function closeDesignPanel(restore = true) {
+  document.getElementById("designModal").classList.remove("show");
+  document.getElementById("designModal").setAttribute("aria-hidden", "true");
+
+  if (restore) {
+    applySiteSettings(currentSiteSettings);
+  }
+}
+
+document.getElementById("designButton").addEventListener("click", openDesignPanel);
+
+document.getElementById("closeDesignButton").addEventListener("click", () => {
+  closeDesignPanel();
+});
+
+document.getElementById("cancelDesignButton").addEventListener("click", () => {
+  closeDesignPanel();
+});
+
+["designAccent", "designBackground", "designFont"].forEach(id => {
+  document.getElementById(id).addEventListener("input", () => {
+    applySiteSettings(readDesignForm());
+  });
+
+  document.getElementById(id).addEventListener("change", () => {
+    applySiteSettings(readDesignForm());
+  });
+});
+
+document.getElementById("saveDesignButton").addEventListener("click", async () => {
+  if (!window.currentClutchHubUser ||
+      window.currentClutchHubUser.id !== ADMIN_USER_ID) {
+    document.getElementById("designMessage").textContent =
+      "You don't have permission to publish changes.";
+    return;
+  }
+
+  const button = document.getElementById("saveDesignButton");
+  const message = document.getElementById("designMessage");
+  const settings = readDesignForm();
+
+  button.disabled = true;
+  button.textContent = "Publishing...";
+  message.textContent = "";
+
+  const { error } = await supabaseClient
+    .from("site_settings")
+    .upsert({
+      id: 1,
+      ...settings,
+      updated_at: new Date().toISOString()
+    }, { onConflict: "id" });
+
+  button.disabled = false;
+  button.textContent = "Publish Design";
+
+  if (error) {
+    message.textContent =
+      "Couldn't publish. Make sure you ran the Supabase setup SQL. " +
+      error.message;
+    return;
+  }
+
+  currentSiteSettings = settings;
+  applySiteSettings(currentSiteSettings);
+
+  message.textContent = "Published! Everyone will see your updated design.";
+
+  setTimeout(() => closeDesignPanel(false), 900);
+});
+
+loadSiteSettings();
+
 let currentMode = "signup";
 
 // OPEN MODAL
@@ -708,12 +896,18 @@ function showMessage(message, success = false) {
 // DASHBOARD
 
 function showDashboard(user) {
+  window.currentClutchHubUser = user;
+
+  document.getElementById("designButton").hidden =
+    user?.id !== ADMIN_USER_ID;
+
   const username =
     user?.user_metadata?.username ||
     user?.email?.split("@")[0] ||
     "Gamer";
 
   document.getElementById("dashboardUsername").textContent = username;
+
   document.getElementById("profileUsername").textContent =
     "Username: " + username;
 
@@ -722,6 +916,9 @@ function showDashboard(user) {
 }
 
 function showPublicSite() {
+  window.currentClutchHubUser = null;
+  document.getElementById("designButton").hidden = true;
+  closeDesignPanel();
   document.body.classList.remove("logged-in");
 }
 
