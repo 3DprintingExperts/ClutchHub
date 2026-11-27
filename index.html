@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -316,7 +315,104 @@ footer {
   overflow-wrap: anywhere;
 }
 
+/* MEMBER DASHBOARD */
+
+body.logged-in header,
+body.logged-in main,
+body.logged-in footer,
+body.logged-in #authModal {
+  display: none;
+}
+
+#dashboard {
+  display: none;
+  min-height: 100vh;
+  padding: 38px 8%;
+}
+
+body.logged-in #dashboard {
+  display: block;
+}
+
+.dashboard-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 55px;
+}
+
+.dashboard-welcome {
+  max-width: 760px;
+  margin: 0 auto 38px;
+}
+
+.dashboard-welcome .tag {
+  margin-bottom: 18px;
+}
+
+.dashboard-welcome h1 {
+  font-size: clamp(38px, 6vw, 64px);
+  letter-spacing: -3px;
+  margin-bottom: 14px;
+}
+
+.dashboard-welcome p {
+  color: #9ba7b7;
+  line-height: 1.7;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.dashboard-card {
+  background: #131b27;
+  border: 1px solid #263344;
+  border-radius: 15px;
+  padding: 25px;
+}
+
+.dashboard-card .icon {
+  font-size: 28px;
+  margin-bottom: 14px;
+}
+
+.dashboard-card h3 {
+  margin-bottom: 9px;
+}
+
+.dashboard-card p {
+  color: #8996a8;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.dashboard-note {
+  max-width: 1000px;
+  margin: 22px auto 0;
+  padding: 17px 20px;
+  border: 1px solid #35d99b35;
+  border-radius: 12px;
+  color: #a9b5c4;
+  background: #35d99b0b;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
 @media(max-width: 650px) {
+  #dashboard {
+    padding: 25px 5%;
+  }
+
+  .dashboard-top {
+    align-items: flex-start;
+  }
+
   header {
     padding: 0 5%;
   }
@@ -442,6 +538,45 @@ footer {
   © 2026 ClutchHub. Built for gamers.
 </footer>
 
+<!-- MEMBER DASHBOARD -->
+
+<section id="dashboard">
+  <div class="dashboard-top">
+    <div class="logo">Clutch<span>Hub</span></div>
+    <button class="secondary" id="logoutButton" type="button">Log Out</button>
+  </div>
+
+  <div class="dashboard-welcome">
+    <div class="tag">MEMBER AREA</div>
+    <h1>Welcome in, <span id="dashboardUsername">Gamer</span>.</h1>
+    <p>Your ClutchHub account is ready. This is your member home base.</p>
+  </div>
+
+  <div class="dashboard-grid">
+    <div class="dashboard-card">
+      <div class="icon">🎮</div>
+      <h3>Your Gaming Hub</h3>
+      <p>Your member area is ready. Community features can be added here next.</p>
+    </div>
+
+    <div class="dashboard-card">
+      <div class="icon">👤</div>
+      <h3>Your Profile</h3>
+      <p id="profileUsername">Username: —</p>
+    </div>
+
+    <div class="dashboard-card">
+      <div class="icon">⚡</div>
+      <h3>What's Next?</h3>
+      <p>Build out profiles, player posts, friends, and gaming groups as the site grows.</p>
+    </div>
+  </div>
+
+  <div class="dashboard-note">
+    You're signed in. Your account is saved with Supabase, so you can log back in from this website later.
+  </div>
+</section>
+
 <!-- AUTHENTICATION -->
 
 <div class="modal" id="authModal">
@@ -520,11 +655,9 @@ let currentMode = "signup";
 // OPEN MODAL
 
 function openModal(mode) {
-
   currentMode = mode;
 
   document.getElementById("authModal").classList.add("show");
-
   document.getElementById("message").textContent = "";
 
   const signup = mode === "signup";
@@ -567,128 +700,133 @@ function closeModal() {
 // SHOW MESSAGE
 
 function showMessage(message, success = false) {
-
   const element = document.getElementById("message");
-
   element.textContent = message;
   element.style.color = success ? "#48e9ac" : "#ff8585";
 }
 
-// AUTHENTICATION
+// DASHBOARD
 
-document.getElementById("authForm").addEventListener(
-  "submit",
-  async function(event) {
+function showDashboard(user) {
+  const username =
+    user?.user_metadata?.username ||
+    user?.email?.split("@")[0] ||
+    "Gamer";
 
-    event.preventDefault();
+  document.getElementById("dashboardUsername").textContent = username;
+  document.getElementById("profileUsername").textContent =
+    "Username: " + username;
 
-    const button = document.getElementById("submitButton");
+  document.body.classList.add("logged-in");
+  closeModal();
+}
 
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
-    const username = document.getElementById("username").value.trim();
+function showPublicSite() {
+  document.body.classList.remove("logged-in");
+}
 
-    button.disabled = true;
-    button.textContent = "Please wait...";
+// SIGNUP AND LOGIN
 
-    showMessage("");
+document.getElementById("authForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
 
-    try {
+  const button = document.getElementById("submitButton");
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const username = document.getElementById("username").value.trim();
 
-      if (currentMode === "signup") {
+  button.disabled = true;
+  button.textContent = "Please wait...";
+  showMessage("");
 
-        if (!username) {
-          throw new Error("Please choose a username.");
-        }
-
-        const { data, error } = await supabaseClient.auth.signUp({
-
-          email: email,
-          password: password,
-
-          options: {
-            data: {
-              username: username
-            },
-
-            emailRedirectTo:
-              window.location.origin + window.location.pathname
-          }
-
-        });
-
-        if (error) throw error;
-
-        if (data.session) {
-
-          showMessage(
-            "Welcome to ClutchHub! Your account has been created.",
-            true
-          );
-
-        } else {
-
-          showMessage(
-            "Account created! Please check your email to verify your account.",
-            true
-          );
-
-        }
-
-      } else {
-
-        const { data, error } =
-          await supabaseClient.auth.signInWithPassword({
-
-            email: email,
-            password: password
-
-          });
-
-        if (error) throw error;
-
-        showMessage(
-          "Welcome back! You are now logged in.",
-          true
-        );
-
-        setTimeout(() => {
-
-          closeModal();
-
-          // Future: redirect to your member dashboard.
-
-        }, 1200);
-
+  try {
+    if (currentMode === "signup") {
+      if (!username) {
+        throw new Error("Please choose a username.");
       }
 
-    } catch (error) {
+      const { data, error } = await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            username: username
+          }
+        }
+      });
 
-      showMessage(error.message);
+      if (error) throw error;
 
-    } finally {
+      if (data.session && data.user) {
+        showDashboard(data.user);
+      } else {
+        showMessage(
+          "Your account was created, but Supabase is still asking for email confirmation. Check that Confirm email is OFF in Supabase Authentication settings."
+        );
+      }
 
-      button.disabled = false;
+    } else {
+      const { data, error } =
+        await supabaseClient.auth.signInWithPassword({
+          email: email,
+          password: password
+        });
 
-      button.textContent =
-        currentMode === "signup"
-          ? "Create Account"
-          : "Login";
+      if (error) throw error;
 
+      showDashboard(data.user);
     }
 
-  }
-);
+  } catch (error) {
+    showMessage(error.message || "Something went wrong. Please try again.");
 
-// CHECK EXISTING SESSION
+  } finally {
+    button.disabled = false;
+    button.textContent =
+      currentMode === "signup" ? "Create Account" : "Login";
+  }
+});
+
+// LOG OUT
+
+document.getElementById("logoutButton").addEventListener("click", async function() {
+  const button = this;
+
+  button.disabled = true;
+  button.textContent = "Logging out...";
+
+  const { error } = await supabaseClient.auth.signOut();
+
+  button.disabled = false;
+  button.textContent = "Log Out";
+
+  if (error) {
+    alert("Could not log out: " + error.message);
+    return;
+  }
+
+  showPublicSite();
+});
+
+// KEEP TRACK OF LOGIN STATE
 
 supabaseClient.auth.onAuthStateChange((event, session) => {
-
-  if (event === "SIGNED_IN" && session) {
-    console.log("ClutchHub user signed in:", session.user.id);
+  if (session?.user) {
+    showDashboard(session.user);
+  } else if (event === "SIGNED_OUT") {
+    showPublicSite();
   }
-
 });
+
+// RESTORE SESSION WHEN A MEMBER RETURNS
+
+(async function restoreSession() {
+  const { data, error } = await supabaseClient.auth.getSession();
+
+  if (!error && data.session?.user) {
+    showDashboard(data.session.user);
+  }
+})();
 
 </script>
 
